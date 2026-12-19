@@ -111,6 +111,9 @@
     }
   });
 
+  // Hero photo focus lock (HeroPhotoFrame) confirms with the same bip-bip.
+  document.addEventListener('af:lock', play);
+
   // Click shutter: mouse only (keyboard activation fires click with no pointerdown first).
   let lastPointer = '';
   document.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; }, true);

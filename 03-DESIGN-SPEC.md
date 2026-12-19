@@ -59,7 +59,7 @@ Contrast (my approximations, **re-measure with a contrast tool before release**)
 **Allowed uses (exhaustive):**
 1. Active nav item (persistent) and hovered or keyboard-focused nav item.
 2. Hovered or keyboard-focused rows in lists (my space list, project list).
-3. The hero photo: one AF square placed on the subject. Position is data (`afX`, `afY` as percentages), editable by the owner.
+3. The hero photo: one AF square, hidden until the pointer is over the photo, then following it (tap to place it on touch screens). See section 7, Hover to focus.
 4. Later: marks the key node in a project diagram (one per diagram).
 
 **Forbidden:** inside body text, on buttons, as bullets, as a decorative pattern, more than one in the hero photo, any second red usage.
@@ -73,8 +73,9 @@ Contrast (my approximations, **re-measure with a contrast tool before release**)
 - Two columns from 768px: text left, photo right. Under 768px: text first, photo below.
 - Content: eyebrow `01 / introduction`, H1 `Hey, I'm Triet.`, typing tagline cycling `Data Analyst`, `Wanna Engineer`, `Music Lover`, `Art Enjoyer`, `Father of 2 cats` (the meta description stays `Data, code, and everything in between.`), static line `You can call me Phil as well.`, then two buttons (`Explore projects` filled, `Read my space` outlined) and the verified contact links.
 - **No ASCII.** One typing effect is allowed: the hero tagline, using `TypingTagline`. It types a phrase, pauses, deletes and types the next, with a blinking caret. Screen readers get all phrases once as plain text and never the animation; with `prefers-reduced-motion` or without JS it shows the phrases as one static line; the line keeps a fixed height so nothing below shifts. No other typewriter or cycling text. One nickname tooltip is allowed: the word "Phil" in the intro line, using `NicknameTip`. It opens on hover (mouse), keyboard focus, or tap; closes on Escape, second tap, or focus leaving; and without JS shows its text inline.
-- Photo: aspect ratio **4:5**, `object-fit: cover`, already converted to grayscale by the owner (never via CSS filter). Optional mono caption underneath (EXIF-style, only if the owner supplies it).
+- Photo: aspect ratio **4:5** by default, or **4:3** for a wide shot a portrait crop would cut (set `aspect` in `src/data/hero.ts`; the current T-pose photo uses 4:3), `object-fit: cover`, metadata (EXIF/GPS) stripped before committing, already converted to grayscale by the owner (never via CSS filter). Optional mono caption underneath (EXIF-style, only if the owner supplies it).
 - Viewfinder frame: four 1px corner marks in `--muted` drawn outside the image with CSS, plus the AF square from section 6.
+- **Hover to focus:** the AF square follows the mouse over the photo. Resting about 0.4s runs a focus sequence of about 0.6s: the photo softens, overshoots and settles (lens hunt) with a slight focus-breathing zoom while the square shrinks onto the spot; then focus locks with a shallow depth of field (sharp around the square, gently blurred elsewhere), the square blinks twice and the focus sound plays if sound is on. Moving releases the lock; leaving the photo hides the square and restores a fully sharp photo. Touch: tap to focus, tap elsewhere to clear. Reduced motion: no hunt, zoom or blink. Without JS: a plain sharp photo. The blur is a focus effect, not a colour filter, so the grayscale rule still holds.
 - **No photo yet:** render the same frame with a flat `--line` fill, no text, no fake content, and no AF point.
 
 ## 8. Components
