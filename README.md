@@ -123,13 +123,30 @@ The latest hosting direction is Cloudflare Pages with a private GitHub repositor
 Earlier GitHub Pages references describe the original plan; hosting configuration
 has deliberately not changed in P0-A3.
 
-## Homepage shell (P0-B1)
+## Homepage shell (P0-B1, restyled in P0-B1R)
 
-The homepage (`src/pages/index.astro`) implements a 5-section vertical flow:
-- `01 / INTRODUCTION`: Hero heading, nickname tooltip (`Phil`), typewriter role cycling, verified contact chips (GitHub, LinkedIn, Email with one-click copy), and responsive full-width ASCII portrait (`triet.txt`).
-- `02 / ABOUT ME`: Sincere single-paragraph narrative.
-- `03 / EXPERIENCE`: Data-driven career timeline powered by `src/data/experience.ts` with verified roles across Home Credit Vietnam, MWG, and Lotte Vina International.
-- `04 / PROJECTS`: Wired to `projects` collection with draft filtering.
-- `05 / WRITING`: Wired to `writing` collection with draft filtering and link to `/writing/`.
+Visual design follows `03-DESIGN-SPEC.md` (Monochrome Field Notes), the only design
+authority. Neutral grays, Inter Tight and JetBrains Mono self-hosted from
+`@fontsource-variable` packages, 1px hairlines, 2px radii, no shadows. The single
+accent is the red AF (autofocus) square, used only on the active, hovered or focused
+nav item, on hovered or focused writing rows, and once on the hero photo.
+
+Light and dark themes: the OS preference is the default (pure CSS, works without JS).
+A small inline script in `<head>` applies a stored choice before paint, and the
+`light / dark` button in the header saves the choice to `localStorage`.
+
+The homepage (`src/pages/index.astro`) is a vertical flow of numbered sections:
+- `01 / INTRODUCTION`: H1, tagline, the static line "You can call me Phil as well.",
+  `Explore projects` and `Read my writing` buttons, verified profile links, and a 4:5
+  viewfinder photo frame (`src/components/HeroPhotoFrame.astro`). The photo and its
+  AF position (`afX`, `afY` in percent) come from `src/data/hero.ts`. Until a grayscale
+  photo is added under `src/assets/photos/`, the frame renders as a flat empty panel
+  without an AF point.
+- `02 / ABOUT ME`: single-paragraph narrative.
+- `03 / EXPERIENCE`: timeline from `src/data/experience.ts`.
+- `04 / PROJECTS`: `projects` collection, drafts excluded from production builds.
+- `05 / WRITING`: `writing` collection, drafts excluded, link to `/writing/`.
+- `06 / CONTACT`: GitHub, LinkedIn and email (`mailto:`) as outlined buttons; a copy
+  button appears only when the Clipboard API is available.
 
 Next ticket after review: **P0-B2 — Projects directory and minimal filter**.

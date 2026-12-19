@@ -1,5 +1,6 @@
 ---
 import { site, type ContactLinks } from '../data/site';
+import SocialIcon from './SocialIcon.astro';
 
 interface Props {
   contact?: ContactLinks;
@@ -12,9 +13,9 @@ const { contact = site.contact } = Astro.props;
     <p class="footer-label">TRIET / FIELD NOTES</p>
     <nav aria-label="Contact">
       <ul>
-        <li><a href={site.githubUrl}>GitHub <span aria-hidden="true">↗</span></a></li>
-        {contact.linkedin && <li><a href={contact.linkedin}>LinkedIn</a></li>}
-        {contact.email && <li><a href={`mailto:${contact.email}`}>Email</a></li>}
+        <li><a href={site.githubUrl}><SocialIcon name="github" />github <span aria-hidden="true">↗</span></a></li>
+        {contact.linkedin && <li><a href={contact.linkedin}><SocialIcon name="linkedin" />linkedin</a></li>}
+        {contact.email && <li><a href={`mailto:${contact.email}`}><SocialIcon name="outlook" />email</a></li>}
       </ul>
     </nav>
   </div>

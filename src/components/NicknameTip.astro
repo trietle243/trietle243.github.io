@@ -1,0 +1,126 @@
+---
+// Inline nickname with an explanatory tooltip.
+// Without JS the explanation shows inline after the word, so nothing is hidden.
+// With JS it becomes a popover opened by hover, keyboard focus, or tap, closed by Escape,
+// a second tap, or focus leaving the component.
+interface Props {
+  label: string;
+  id: string;
+  text: string;
+}
+const { label, id, text } = Astro.props;
+---
+
+<span class="nick-tip" data-nick-tip>
+  <button type="button" class="nick-trigger" aria-expanded="false" aria-controls={id}>{label}</button>
+  <span role="tooltip" id={id} class="nick-bubble">{text}</span>
+</span>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-nick-tip]').forEach((root) => {
+    const trigger = root.querySelector<HTMLButtonElement>('.nick-trigger');
+    const bubble = root.querySelector<HTMLElement>('.nick-bubble');
+    if (!trigger || !bubble) return;
+
+    root.dataset.js = '';
+    const open = () => {
+      bubble.dataset.open = '';
+      trigger.setAttribute('aria-expanded', 'true');
+    };
+    const close = () => {
+      delete bubble.dataset.open;
+      trigger.setAttribute('aria-expanded', 'false');
+    };
+
+    // Hover applies to mouse only; touch uses tap, and focus covers keyboards.
+    root.addEventListener('pointerenter', (e) => {
+      if ((e as PointerEvent).pointerType === 'mouse') open();
+    });
+    root.addEventListener('pointerleave', (e) => {
+      if ((e as PointerEvent).pointerType === 'mouse') close();
+    });
+    trigger.addEventListener('focus', open);
+    // Mouse click opens (hover may already have opened it); a tap toggles.
+    let lastPointer = 'mouse';
+    trigger.addEventListener('pointerdown', (e) => {
+      lastPointer = (e as PointerEvent).pointerType;
+    });
+    trigger.addEventListener('click', () => {
+      if (lastPointer === 'touch' && bubble.dataset.open !== undefined) close();
+      else open();
+    });
+    root.addEventListener('focusout', (e) => {
+      if (!root.contains(e.relatedTarget as Node | null)) close();
+    });
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        close();
+        trigger.focus();
+      }
+    });
+  });
+</script>
+
+<style>
+  .nick-tip {
+    position: relative;
+    display: inline-block;
+  }
+  .nick-trigger {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    text-decoration-color: var(--muted);
+  }
+  .nick-trigger:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  /* No JS: plain parenthetical after the word. */
+  .nick-bubble {
+    display: inline;
+    margin-left: 0.35em;
+    color: var(--muted);
+  }
+  .nick-bubble::before { content: '('; }
+  .nick-bubble::after { content: ')'; }
+
+  /* JS enhanced: popover, hidden until opened. */
+  .nick-tip[data-js] .nick-bubble {
+    position: absolute;
+    bottom: calc(100% + 0.6rem);
+    left: 0;
+    z-index: 10;
+    display: block;
+    width: max-content;
+    max-width: 28ch;
+    margin: 0;
+    padding: 0.5rem 0.65rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    font-size: var(--text-label);
+    line-height: 1.4;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 120ms ease, visibility 120ms ease;
+  }
+  .nick-tip[data-js] .nick-bubble::before,
+  .nick-tip[data-js] .nick-bubble::after { content: none; }
+  .nick-tip[data-js] .nick-bubble[data-open] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nick-tip[data-js] .nick-bubble { transition: none; }
+  }
+</style>

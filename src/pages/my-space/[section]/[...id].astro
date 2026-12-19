@@ -1,0 +1,31 @@
+---
+import { render } from 'astro:content';
+import ProseLayout from '../../../layouts/ProseLayout.astro';
+import { getVisibleWriting } from '../../../utils/content';
+import { mySpaceSectionHref } from '../../../data/my-space';
+
+export async function getStaticPaths() {
+  // Drafts are previewable in dev and never generated in production.
+  const articles = await getVisibleWriting();
+  return articles.map((article) => ({
+    params: { section: article.data.section, id: article.id },
+    props: { article },
+  }));
+}
+
+const { article } = Astro.props;
+const { Content } = await render(article);
+---
+
+<ProseLayout
+  title={article.data.title}
+  description={article.data.description}
+  publishedAt={article.data.publishedAt}
+  updatedAt={article.data.updatedAt}
+  tags={article.data.tags}
+  draft={article.data.draft}
+  backHref={mySpaceSectionHref(article.data.section)}
+  backLabel={article.data.section}
+>
+  <Content />
+</ProseLayout>
