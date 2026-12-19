@@ -10,7 +10,7 @@ const { contact = site.contact } = Astro.props;
 
 <footer class="site-footer">
   <div class="site-container footer-inner">
-    <p class="footer-label">TRIET / FIELD NOTES</p>
+    <p class="footer-label">{site.name}</p>
     <nav aria-label="Contact">
       <ul>
         <li><a href={site.githubUrl}><SocialIcon name="github" />github <span aria-hidden="true">↗</span></a></li>

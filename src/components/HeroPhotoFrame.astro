@@ -1,4 +1,10 @@
 ---
+// Hero photo in a viewfinder frame, with hover-to-focus (03-DESIGN-SPEC.md section 7).
+// The AF square is hidden until the pointer is over the photo and follows it. Resting ~0.4s runs
+// a focus sequence: the lens "hunts" (softens, overshoots, settles), then locks with a shallow
+// depth of field (sharp around the AF square, gently blurred elsewhere), the square blinks twice,
+// and an `af:lock` event lets FocusSound play its bip-bip. Tap to focus on touch screens.
+// Reduced motion: no hunt, zoom or blink; the focus spot still moves. Without JS: a plain photo.
 import { Image } from 'astro:assets';
 import type { HeroPhoto } from '../data/hero';
 
@@ -6,26 +12,23 @@ interface Props {
   photo: HeroPhoto | null;
 }
 const { photo } = Astro.props;
-const clamp = (n: number) => Math.min(100, Math.max(0, n));
+const aspect = photo?.aspect ?? '4/5';
+const imageProps = {
+  widths: [360, 560, 840],
+  sizes: '(min-width: 768px) 420px, 100vw',
+  loading: 'eager' as const,
+};
 ---
 
-<figure class="viewfinder">
-  <div class="frame">
+<figure class="viewfinder" data-aspect={aspect}>
+  <div class="frame" style={`aspect-ratio: ${aspect.replace('/', ' / ')};`} data-focus-frame={photo ? '' : undefined}>
     {photo ? (
       <>
-        <Image
-          src={photo.src}
-          alt={photo.alt}
-          widths={[360, 560, 840]}
-          sizes="(min-width: 768px) 420px, 100vw"
-          class="photo"
-          loading="eager"
-        />
-        <span
-          class="af af-hero"
-          aria-hidden="true"
-          style={`left: ${clamp(photo.afX)}%; top: ${clamp(photo.afY)}%;`}
-        ></span>
+        <div class="lens">
+          <Image src={photo.src} alt={photo.alt} class="photo photo-base" {...imageProps} />
+          <Image src={photo.src} alt="" aria-hidden="true" class="photo photo-sharp" {...imageProps} />
+        </div>
+        <span class="af af-hero" aria-hidden="true"></span>
       </>
     ) : (
       <div class="placeholder" aria-hidden="true"></div>
@@ -36,7 +39,93 @@ const clamp = (n: number) => Math.min(100, Math.max(0, n));
     <span class="corner br" aria-hidden="true"></span>
   </div>
   {photo?.caption && <figcaption class="label caption">{photo.caption}</figcaption>}
+  {/* Visual-only hint for a visual-only effect, so hidden from screen readers. */}
+  {photo && (
+    <p class="label focus-hint" aria-hidden="true">
+      <span class="hint-hover">hover to focus</span><span class="hint-tap">tap to focus</span>
+    </p>
+  )}
 </figure>
+
+<script>
+  const DWELL_MS = 400;
+  const HUNT_MS = 600;
+  const EDGE = 4; // keep the AF square inside the frame (percent)
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-focus-frame]').forEach((frame) => {
+    const af = frame.querySelector<HTMLElement>('.af-hero');
+    if (!af) return;
+    let dwell = 0;
+    let hunt = 0;
+
+    const clear = () => {
+      window.clearTimeout(dwell);
+      window.clearTimeout(hunt);
+    };
+
+    function aim(e: PointerEvent) {
+      const r = frame.getBoundingClientRect();
+      const x = Math.min(100 - EDGE, Math.max(EDGE, ((e.clientX - r.left) / r.width) * 100));
+      const y = Math.min(100 - EDGE, Math.max(EDGE, ((e.clientY - r.top) / r.height) * 100));
+      frame.style.setProperty('--fx', `${x}%`);
+      frame.style.setProperty('--fy', `${y}%`);
+      af!.style.left = `${x}%`;
+      af!.style.top = `${y}%`;
+      frame.dataset.aim = '';
+    }
+
+    function lock() {
+      frame.dataset.state = 'locked';
+      document.dispatchEvent(new CustomEvent('af:lock'));
+    }
+
+    function focus() {
+      clear();
+      if (reduce.matches) {
+        lock();
+        return;
+      }
+      // Restart the hunt animation even if a previous one was mid-way.
+      delete frame.dataset.state;
+      void frame.offsetWidth;
+      frame.dataset.state = 'hunting';
+      hunt = window.setTimeout(lock, HUNT_MS);
+    }
+
+    function release() {
+      clear();
+      delete frame.dataset.state;
+    }
+
+    function leave() {
+      release();
+      delete frame.dataset.aim;
+    }
+
+    frame.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      aim(e);
+      if (frame.dataset.state) release();
+      window.clearTimeout(dwell);
+      dwell = window.setTimeout(focus, DWELL_MS);
+    });
+    frame.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') leave();
+    });
+
+    // Touch and pen: tap to focus; tapping elsewhere on the page clears it.
+    frame.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      aim(e);
+      focus();
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' && e.target instanceof Node && !frame.contains(e.target)) leave();
+    });
+  });
+</script>
 
 <style>
   .viewfinder {
@@ -47,8 +136,18 @@ const clamp = (n: number) => Math.min(100, Math.max(0, n));
     max-width: 440px;
   }
   .frame {
+    --fx: 50%;
+    --fy: 50%;
+    --dof-blur: 2.5px;
     position: relative;
     aspect-ratio: 4 / 5;
+  }
+  .lens {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: var(--radius);
   }
   .photo,
   .placeholder {
@@ -59,6 +158,30 @@ const clamp = (n: number) => Math.min(100, Math.max(0, n));
   }
   .photo { object-fit: cover; }
   .placeholder { background: var(--line); }
+
+  /* Focus layers: the base photo takes the blur; a sharp copy shows through a soft spot at the AF point. */
+  .photo-base { transition: filter 250ms ease, transform 250ms ease; }
+  .photo-sharp {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease;
+    -webkit-mask: radial-gradient(ellipse 24% 30% at var(--fx) var(--fy), #000 55%, transparent 100%);
+    mask: radial-gradient(ellipse 24% 30% at var(--fx) var(--fy), #000 55%, transparent 100%);
+  }
+  .frame[data-state='hunting'] .photo-base { animation: af-hunt 600ms ease-in-out forwards; }
+  .frame[data-state='locked'] .photo-base { filter: blur(var(--dof-blur)); }
+  .frame[data-state='locked'] .photo-sharp { opacity: 1; }
+
+  /* Lens hunt: soften, overshoot, settle, with a slight focus-breathing zoom. */
+  @keyframes af-hunt {
+    0% { filter: blur(0); transform: scale(1); }
+    30% { filter: blur(4px); transform: scale(1.012); }
+    55% { filter: blur(0.5px); transform: scale(0.998); }
+    75% { filter: blur(2px); transform: scale(1.004); }
+    100% { filter: blur(var(--dof-blur)); transform: scale(1); }
+  }
 
   .corner {
     position: absolute;
@@ -71,12 +194,45 @@ const clamp = (n: number) => Math.min(100, Math.max(0, n));
   .bl { bottom: -8px; left: -8px; border-bottom-width: 1px; border-left-width: 1px; }
   .br { bottom: -8px; right: -8px; border-bottom-width: 1px; border-right-width: 1px; }
 
+  /* AF square: hidden until the pointer is on the photo, then follows it. */
   .af-hero {
     position: absolute;
     width: 28px;
     height: 28px;
     transform: translate(-50%, -50%);
-    opacity: 1;
+    opacity: 0;
+    pointer-events: none;
   }
+  .frame[data-aim] .af-hero { opacity: 1; }
+  .frame[data-state='hunting'] .af-hero { animation: af-squeeze 600ms ease-out; }
+  .frame[data-state='locked'] .af-hero { animation: af-blink 360ms steps(1, end) 2; }
+  @keyframes af-squeeze {
+    0% { transform: translate(-50%, -50%) scale(1.5); }
+    100% { transform: translate(-50%, -50%) scale(1); }
+  }
+  @keyframes af-blink {
+    50% { opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .photo-base,
+    .photo-sharp { transition: none; }
+    .frame[data-state] .photo-base,
+    .frame[data-state] .af-hero { animation: none; }
+  }
+
   .caption { margin-top: var(--space-3); }
+  .focus-hint {
+    margin: var(--space-3) 0 0;
+    text-align: center;
+    text-transform: none;
+  }
+  .hint-tap { display: none; }
+  /* Touch screens have no hover: say "tap" instead. */
+  @media (hover: none) {
+    .hint-hover { display: none; }
+    .hint-tap { display: inline; }
+  }
+  /* Without JS the effect doesn't run, so don't promise it. */
+  :global(:root:not([data-js])) .focus-hint { display: none; }
 </style>
