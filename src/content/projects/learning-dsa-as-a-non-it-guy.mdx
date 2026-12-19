@@ -1,18 +1,72 @@
 ---
 title: "Learning DSA as a Non-IT Guy"
-summary: "Learning data structures and algorithms with Python and Go from a non-CS background."
+summary: "Learning data structures and algorithms by solving each problem twice, once in Python and once in Go, from a non-CS background."
 category: learning
 technologies:
   - Python
   - Go
+  - pytest
+  - GitHub Actions
 status: active
 featured: true
 draft: true
 repositoryUrl: "https://github.com/trietle243/i_learn_dsa_as_a_non_IT_guy"
 ---
 
-Candidate case study draft pending user review. Sourced from candidate repository: https://github.com/trietle243/i_learn_dsa_as_a_non_IT_guy
+{/*
+  DRAFT for owner review. Drafted from the public repository as of Dec 2026 (README, diary/d1.md,
+  01_arrays/two_sum, Makefile, CI workflow). Nothing here goes beyond what the repo shows.
+  TODO(owner): check the wording, fill the "What I've learned so far" section in your own words,
+  then set draft: false and add publishedAt when you're happy with it.
+*/}
 
-## Overview
+## Why I started
 
-{/* To be populated with verified details in P0-B3 before requesting approval to publish. */}
+I studied International Business, not computer science, and ended up making a living in data, mostly
+analytics. Like a lot of people right now, I write code with AI help every day, and I noticed I
+didn't always understand what was being written. In November 2026 I decided to learn data structures
+and algorithms properly. Not to grind hundreds of LeetCode problems, but to train my logic and
+problem solving.
+
+## The approach: one problem, two implementations
+
+Every problem goes through the same six steps:
+
+1. Understand the problem.
+2. Solve it in Python.
+3. Rewrite it in Go.
+4. Test both.
+5. Analyse the complexity.
+6. Write down what I learned.
+
+Writing the same idea in two languages forces me to understand the algorithm rather than one
+language's shortcuts. Python's `dict` and `enumerate` become Go's `map` and `range`, and the logic has
+to survive the translation.
+
+## How the repository is set up
+
+- **One folder per topic**, in learning order: arrays, hash tables, stacks and queues, recursion,
+  sorting and searching, trees, graphs.
+- **One folder per problem** inside a topic, with a Python solution, a Go solution, tests for each,
+  and a `notes.md` covering the approach, complexity and the Python-vs-Go differences.
+- **A Makefile** so the whole thing runs with `make test` (pytest through `uv`, and `go test`).
+- **GitHub Actions** runs both test suites on every push and pull request.
+- **A diary** for the why, not just the what.
+
+## Progress so far
+
+The first problem, **Two Sum** in the arrays topic, is done in both languages. The solution uses a hash
+map of values already seen, so each number is checked against its complement in a single pass:
+O(n) time on average and O(n) extra space, instead of the O(n²) brute force of checking every pair.
+
+The other topic folders are set up and waiting.
+
+## What I've learned so far
+
+{/* TODO(owner): your own words here, for example what surprised you about Two Sum. */}
+
+## Resources I'm using
+
+- [Hello Algo](https://github.com/krahets/hello-algo)
+- [TheAlgorithms/Python](https://github.com/TheAlgorithms/Python) and [TheAlgorithms/Go](https://github.com/TheAlgorithms/Go)
+- [VisuAlgo](https://visualgo.net/en)

@@ -8,13 +8,11 @@ import { site } from '../data/site';
 import { heroPhoto } from '../data/hero';
 import { experiences } from '../data/experience';
 import { getCollection } from 'astro:content';
-import { sortArticlesByDate, articleHref } from '../utils/content';
+import { sortArticlesByDate, articleHref, getVisibleProjects } from '../utils/content';
+import ProjectList from '../components/ProjectList.astro';
 
 // In DEV mode show drafts for author inspection; in PROD build strictly exclude drafts.
-const rawProjects = await getCollection('projects', ({ data }) => {
-  return import.meta.env.DEV ? true : !data.draft;
-});
-const displayProjects = rawProjects.filter((p) => p.id !== 'example-project');
+const displayProjects = await getVisibleProjects();
 
 const rawArticles = await getCollection('writing', ({ data }) => {
   return import.meta.env.DEV ? true : !data.draft;
@@ -37,7 +35,7 @@ const { contact } = site;
       <p class="tagline"><TypingTagline phrases={site.taglinePhrases} /></p>
       <p class="nickname">You can call me <NicknameTip label="Phil" id="nick-phil" text="Phil stands for Philosophy, which is my name in Vietnamese." /> as well.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="/#projects">Explore projects</a>
+        <a class="btn btn-primary" href="/projects/">Explore projects</a>
         <a class="btn" href="/my-space/">Read my space</a>
       </div>
       <ul class="hero-links label" aria-label="Profiles and contact">
@@ -100,25 +98,10 @@ const { contact } = site;
         {displayProjects.length === 0 ? (
           <p class="empty-state">Case studies will appear here when they are ready to share.</p>
         ) : (
-          <ul class="rows">
-            {displayProjects.map((project) => (
-              <li class="row project-row">
-                <p class="label row-meta">
-                  <span>{project.data.category}</span>
-                  {project.data.draft && <span class="draft-badge">Draft</span>}
-                </p>
-                <div class="row-main">
-                  <h3 class="row-title">{project.data.title}</h3>
-                  <p class="row-desc">{project.data.summary}</p>
-                  {project.data.technologies.length > 0 && (
-                    <ul class="tags label" aria-label="Technologies used">
-                      {project.data.technologies.map((tech) => <li>{tech}</li>)}
-                    </ul>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ProjectList projects={displayProjects} headingLevel="h3" />
+            <p class="section-more"><a class="label" href="/projects/">all projects →</a></p>
+          </>
         )}
       </div>
     </section>
@@ -352,6 +335,9 @@ const { contact } = site;
     padding: 0;
     margin: var(--space-3) 0 0;
   }
+
+  .section-more { margin: var(--space-6) 0 0; }
+  .section-more a { text-transform: none; display: inline-flex; align-items: center; min-height: 44px; }
 
   .contact-links { display: flex; flex-wrap: wrap; gap: var(--space-3); }
   .email-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); min-width: 0; }

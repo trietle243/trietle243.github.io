@@ -1,0 +1,49 @@
+---
+import { render } from 'astro:content';
+import ProseLayout from '../../layouts/ProseLayout.astro';
+import { getVisibleProjects, projectCategoryHref } from '../../utils/content';
+
+export async function getStaticPaths() {
+  // Drafts are previewable in dev and never generated in production.
+  const projects = await getVisibleProjects();
+  return projects.map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const { data } = project;
+---
+
+<ProseLayout
+  title={data.title}
+  description={data.summary}
+  publishedAt={data.publishedAt}
+  updatedAt={data.updatedAt}
+  tags={data.technologies}
+  draft={data.draft}
+  rootHref="/projects/"
+  rootLabel="projects"
+  backHref={projectCategoryHref(data.category)}
+  backLabel={data.category}
+>
+  {(data.repositoryUrl || data.demoUrl) && (
+    <ul class="project-links label" aria-label="Project links">
+      {data.repositoryUrl && <li><a href={data.repositoryUrl} rel="noopener">source code ↗</a></li>}
+      {data.demoUrl && <li><a href={data.demoUrl} rel="noopener">live demo ↗</a></li>}
+    </ul>
+  )}
+  <Content />
+</ProseLayout>
+
+<style>
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    list-style: none;
+    padding: 0;
+    margin: 0 0 var(--space-8);
+    text-transform: none;
+  }
+  .project-links a { display: inline-flex; align-items: center; min-height: 44px; }
+</style>
