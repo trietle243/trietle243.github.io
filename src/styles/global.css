@@ -1,23 +1,56 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../");
+/* Self-hosted variable fonts (bundled from npm, no third-party requests). */
+@import "@fontsource-variable/inter-tight/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
 
+/* Tokens: 03-DESIGN-SPEC.md section 3. Light is the default without JS
+   and without an OS dark preference. */
 :root {
   color-scheme: light;
-  --canvas: #f7f5f0;
-  --surface: #fffefb;
-  --ink: #182028;
-  --muted: #58616b;
-  --border: #d9d6ce;
-  --accent: #275d62;
-  --code-bg: #121b20;
-  --code-ink: #e7eee9;
+  --bg: #f4f4f3;
+  --surface: #ffffff;
+  --ink: #111111;
+  --muted: #6a6a68;
+  --line: #d6d6d3;
+  --af: #e3241b;
+  --code-bg: #121212;
+  --code-ink: #ededeb;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #0e0e0f;
+    --surface: #171718;
+    --ink: #ededeb;
+    --muted: #8c8c89;
+    --line: #2a2a2c;
+    --af: #ff4338;
+    --code-bg: #0a0a0b;
+    --code-ink: #ededeb;
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0e0e0f;
+  --surface: #171718;
+  --ink: #ededeb;
+  --muted: #8c8c89;
+  --line: #2a2a2c;
+  --af: #ff4338;
+  --code-bg: #0a0a0b;
+  --code-ink: #ededeb;
+}
 
-  --font-body: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --text-body: 1.0625rem;
-  --text-label: 0.75rem;
-  --text-h1: clamp(2.8rem, 7vw, 5rem);
-  --text-h2: clamp(1.6rem, 3vw, 2.25rem);
+:root {
+  --font-body: 'Inter Tight Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-code: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --text-body: 1rem;
+  --text-prose: 1.0625rem;
+  --text-label: 0.75rem; /* 12px; never below 11px */
+  --text-h1: clamp(2.75rem, 7vw, 4.75rem);
+  --text-h2: clamp(1.5rem, 3vw, 2.125rem);
 
+  /* 4px base scale */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -27,26 +60,26 @@
   --space-12: 3rem;
   --space-16: 4rem;
   --space-24: 6rem;
-  --page-width: 70rem;
-  --hero-width: 48.75rem;
-  --prose-width: 72ch;
-  --page-gutter: clamp(1.25rem, 4vw, 3rem);
-  --section-space: clamp(2rem, 4vw, 3.5rem);
-  --radius-surface: 0.75rem;
-  --radius-control: 0.375rem;
-  --rule: 1px solid var(--border);
-  --focus-ring: 2px solid var(--accent);
-  --focus-offset: 2px;
+
+  --page-width: 1120px;
+  --prose-width: 70ch;
+  --page-gutter: clamp(20px, 4vw, 48px);
+  --section-gap: clamp(52px, 8vw, 112px);
+  --radius: 2px;
+  --rule: 1px solid var(--line);
+  --focus-ring: 2px solid var(--ink);
+  --focus-offset: 3px;
+  --af-ui: 9px;
+  --af-stroke: 1.5px;
 }
 
 /* Expose the same tokens to Tailwind utilities without a second palette. */
 @theme inline {
-  --color-canvas: var(--canvas);
+  --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
-  --color-border: var(--border);
-  --color-accent: var(--accent);
+  --color-line: var(--line);
   --color-code-bg: var(--code-bg);
   --color-code-ink: var(--code-ink);
   --font-sans: var(--font-body);
@@ -55,7 +88,7 @@
 
 @layer base {
   * { box-sizing: border-box; }
-  html { background: var(--canvas); color: var(--ink); }
+  html { background: var(--bg); color: var(--ink); }
   body {
     margin: 0;
     min-height: 100svh;
@@ -63,17 +96,20 @@
     flex-direction: column;
     font-family: var(--font-body);
     font-size: var(--text-body);
-    line-height: 1.7;
+    font-weight: 400;
+    line-height: 1.65;
     overflow-wrap: anywhere;
   }
-  h1, h2 { font-weight: 600; text-wrap: balance; }
-  h1 { font-size: var(--text-h1); line-height: 1.08; letter-spacing: -0.035em; }
-  h2 { font-size: var(--text-h2); line-height: 1.2; letter-spacing: -0.025em; }
-  a { color: var(--accent); text-decoration: underline; text-underline-offset: 0.2em; }
+  h1, h2, h3 { font-weight: 500; text-wrap: balance; margin: 0; }
+  h1 { font-size: var(--text-h1); line-height: 1.02; letter-spacing: -0.035em; }
+  h2 { font-size: var(--text-h2); line-height: 1.15; letter-spacing: -0.02em; }
+  strong, b { font-weight: 500; }
+  a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
   a:hover { text-decoration-thickness: 2px; }
   :focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
   [id] { scroll-margin-top: var(--space-6); }
   img, svg { max-width: 100%; height: auto; }
+  code, kbd, samp, pre { font-family: var(--font-code); }
   pre { max-width: 100%; overflow-x: auto; background: var(--code-bg); color: var(--code-ink); }
 }
 
@@ -86,22 +122,80 @@
     min-width: 0;
   }
   .main-content { flex: 1; }
+  /* Skip-link target (tabindex="-1"), not a control: no ring around the whole page. */
+  .main-content:focus { outline: none; }
+
+  /* Mono label: section index, dates, tags. */
+  .label,
   .eyebrow {
-    font-family: var(--font-mono);
+    font-family: var(--font-code);
     font-size: var(--text-label);
+    font-weight: 400;
     letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: var(--muted);
-    margin-bottom: var(--space-4);
   }
-  .button-link {
-    border: 1px solid var(--accent);
-    border-radius: var(--radius-control);
-    background: var(--surface);
+  .eyebrow { margin: 0 0 var(--space-4); }
+
+  /* Section opening: 1px rule + NN / LABEL. */
+  .section {
+    border-top: var(--rule);
+    padding-top: var(--space-6);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 44px;
     padding: var(--space-2) var(--space-4);
-    font-weight: 600;
+    border: 1px solid var(--ink);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.2;
     text-decoration: none;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
   }
-  .button-link:hover { text-decoration: underline; }
+  .btn[hidden] { display: none; }
+  .btn:hover { background: var(--surface); text-decoration: none; }
+  .btn-primary { background: var(--ink); color: var(--bg); }
+  .btn-primary:hover { background: var(--ink); color: var(--bg); text-decoration: underline; text-underline-offset: 0.2em; }
+
+  /* AF point: 03-DESIGN-SPEC.md section 6. The only use of --af. */
+  .af {
+    display: inline-block;
+    flex: none;
+    width: var(--af-ui);
+    height: var(--af-ui);
+    border: var(--af-stroke) solid var(--af);
+    background: transparent;
+    opacity: 0;
+    transition: opacity 120ms steps(2, jump-none);
+  }
+
+  /* List rows that link somewhere: AF on hover or keyboard focus. */
+  .af-row:hover .af,
+  .af-row:has(a:focus-visible) .af { opacity: 1; }
+
+  .empty-state { color: var(--muted); margin: 0; }
+
+  .draft-badge {
+    font-family: var(--font-code);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0 var(--space-1);
+    border: 1px solid var(--muted);
+    border-radius: var(--radius);
+    color: var(--muted);
+  }
+
   .skip-link {
     position: absolute;
     inset-block-start: var(--space-3);
@@ -109,9 +203,21 @@
     z-index: 10;
     padding: var(--space-2) var(--space-4);
     background: var(--surface);
-    border: var(--rule);
-    border-radius: var(--radius-control);
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    border-radius: var(--radius);
     transform: translateY(-200%);
   }
   .skip-link:focus { transform: translateY(0); }
+
+  /* Theme toggle needs JS; without it the site follows the OS through CSS. */
+  .theme-toggle { display: none; }
+  :root[data-js] .theme-toggle { display: inline-flex; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
