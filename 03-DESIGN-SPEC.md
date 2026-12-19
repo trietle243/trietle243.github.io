@@ -48,6 +48,7 @@ Contrast (my approximations, **re-measure with a contrast tool before release**)
 - Container `max-width: 1120px`, `padding-inline: clamp(20px, 4vw, 48px)`.
 - 4px base scale. Section gap 72 to 112px desktop, 52 to 72px mobile.
 - Sections open with a 1px `--line` rule and a mono label `NN / LABEL`.
+- **Film strip (home page):** from the introduction down to the footer, the home page sits inside a vertical film strip. Two sprocket bands in `--line` (22px desktop, 10px under 768px) run down the left and right sides, with rounded holes cut through to the page background (CSS mask, no image file). The hero and each section are frames; each section's top rule is the frame divider and spans from band to band. The site footer follows directly below the strip. Purely decorative: `pointer-events: none`, no motion.
 - Radius: 2px on buttons, chips and frames. No shadows anywhere.
 - No dashed rails, no ASCII dividers, no section-title square markers.
 
@@ -70,8 +71,8 @@ Contrast (my approximations, **re-measure with a contrast tool before release**)
 ## 7. Hero
 
 - Two columns from 768px: text left, photo right. Under 768px: text first, photo below.
-- Content: eyebrow `01 / introduction`, H1 `Hey, I'm Triet.`, tagline `Data, code, and everything in between.`, static line `You can call me Phil as well.`, then two buttons (`Explore projects` filled, `Read my space` outlined) and the verified contact links.
-- **No typewriter, no cycling text, no ASCII.** One nickname tooltip is allowed: the word "Phil" in the intro line, using `NicknameTip`. It opens on hover (mouse), keyboard focus, or tap; closes on Escape, second tap, or focus leaving; and without JS shows its text inline.
+- Content: eyebrow `01 / introduction`, H1 `Hey, I'm Triet.`, typing tagline cycling `Data Analyst`, `Wanna Engineer`, `Music Lover`, `Art Enjoyer`, `Father of 2 cats` (the meta description stays `Data, code, and everything in between.`), static line `You can call me Phil as well.`, then two buttons (`Explore projects` filled, `Read my space` outlined) and the verified contact links.
+- **No ASCII.** One typing effect is allowed: the hero tagline, using `TypingTagline`. It types a phrase, pauses, deletes and types the next, with a blinking caret. Screen readers get all phrases once as plain text and never the animation; with `prefers-reduced-motion` or without JS it shows the phrases as one static line; the line keeps a fixed height so nothing below shifts. No other typewriter or cycling text. One nickname tooltip is allowed: the word "Phil" in the intro line, using `NicknameTip`. It opens on hover (mouse), keyboard focus, or tap; closes on Escape, second tap, or focus leaving; and without JS shows its text inline.
 - Photo: aspect ratio **4:5**, `object-fit: cover`, already converted to grayscale by the owner (never via CSS filter). Optional mono caption underneath (EXIF-style, only if the owner supplies it).
 - Viewfinder frame: four 1px corner marks in `--muted` drawn outside the image with CSS, plus the AF square from section 6.
 - **No photo yet:** render the same frame with a flat `--line` fill, no text, no fake content, and no AF point.
@@ -109,7 +110,7 @@ Contrast (my approximations, **re-measure with a contrast tool before release**)
 
 ## 11. Explicit bans (anti-clone list)
 
-Pixel fonts (Pixelify Sans, Silkscreen) and IBM Plex Mono; stepped/notched pixel borders; hard offset shadows; ASCII art or ASCII dividers; typewriter or glitch text; blinking caret in the wordmark; custom pixel cursors; UI sounds other than the section 8 focus sound; dashed gutter rails; filled-square section markers; any 3D or three.js scene.
+Pixel fonts (Pixelify Sans, Silkscreen) and IBM Plex Mono; stepped/notched pixel borders; hard offset shadows; ASCII art or ASCII dividers; glitch text; typewriter text other than the section 7 hero tagline; blinking caret in the wordmark; custom pixel cursors; UI sounds other than the section 8 focus sound; dashed gutter rails; filled-square section markers; any 3D or three.js scene.
 
 ## 12. Design QA checklist
 

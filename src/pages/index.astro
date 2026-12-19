@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroPhotoFrame from '../components/HeroPhotoFrame.astro';
 import NicknameTip from '../components/NicknameTip.astro';
+import TypingTagline from '../components/TypingTagline.astro';
 import SocialIcon from '../components/SocialIcon.astro';
 import { site } from '../data/site';
 import { heroPhoto } from '../data/hero';
@@ -27,12 +28,13 @@ const { contact } = site;
 ---
 
 <BaseLayout description={site.description}>
+<div class="film">
   <!-- 01 / Introduction -->
   <section class="hero" id="intro" aria-labelledby="intro-heading">
     <div class="hero-text">
       <p class="eyebrow">01 / introduction</p>
       <h1 id="intro-heading">Hey, I'm Triet.</h1>
-      <p class="tagline">{site.description}</p>
+      <p class="tagline"><TypingTagline phrases={site.taglinePhrases} /></p>
       <p class="nickname">You can call me <NicknameTip label="Phil" id="nick-phil" text="Phil stands for Philosophy, which is my name in Vietnamese." /> as well.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="/#projects">Explore projects</a>
@@ -185,6 +187,7 @@ const { contact } = site;
       </div>
     </section>
   </div>
+</div>
 </BaseLayout>
 
 <style>
@@ -231,11 +234,41 @@ const { contact } = site;
   .hero-media { min-width: 0; display: flex; justify-content: center; }
   @media (min-width: 768px) { .hero-media { justify-content: flex-end; } }
 
+  /* Film strip (03-DESIGN-SPEC.md section 5): sprocket bands run down both sides from the
+     introduction to the footer; the hero and each section are frames, and each section's
+     top rule is the frame divider spanning band to band. */
+  .film {
+    --strip: 22px;
+    --frame-pad: var(--space-6);
+    position: relative;
+    padding-inline: var(--strip);
+  }
   .sections {
     display: flex;
     flex-direction: column;
     gap: var(--section-gap);
     padding-bottom: var(--section-gap);
+  }
+  .film::before,
+  .film::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: var(--strip);
+    background-color: var(--line);
+    /* Band with one rounded sprocket hole per tile; holes are cut out by the mask. */
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 28'%3E%3Cpath fill-rule='evenodd' d='M0 0h22v28H0z M8 8h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z'/%3E%3C/svg%3E") top / 100% auto repeat-y;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 28'%3E%3Cpath fill-rule='evenodd' d='M0 0h22v28H0z M8 8h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z'/%3E%3C/svg%3E") top / 100% auto repeat-y;
+    pointer-events: none;
+  }
+  .film::before { left: 0; }
+  .film::after { right: 0; }
+  /* Frame divider reaches both bands; content keeps a little air inside the frame. */
+  .film > .hero,
+  .sections > .section { padding-inline: var(--frame-pad); }
+  @media (max-width: 767px) {
+    .film { --strip: 10px; --frame-pad: var(--space-3); }
   }
   .section-body { margin-top: var(--space-8); }
   .measure { max-width: var(--prose-width); }
