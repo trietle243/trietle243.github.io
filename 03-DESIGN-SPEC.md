@@ -35,7 +35,8 @@ Contrast (my approximations, **re-measure with a contrast tool before release**)
 
 ## 4. Typography
 
-- **Sans:** Inter Tight (variable), self-hosted. **Mono:** JetBrains Mono, self-hosted. No external font requests. `font-display: swap`; preload the main sans file.
+- **Typeface:** F5.6 (Regular, self-hosted WOFF2) for all text, sans and mono roles alike. F5.6 is by Sora Sagano and licensed under the SIL OFL 1.1; keep its license file with the font. No external font requests. `font-display: swap`; preload the F5.6 file.
+- **Fallback:** F5.6 has no apostrophes, quotes, commas, or most punctuation. Those characters fall back to Inter Tight (variable, self-hosted), so mixed lines are expected and accepted.
 - Weights: 400 and 500 only.
 - H1: `clamp(2.75rem, 7vw, 4.75rem)`, line-height 1.02, letter-spacing -0.035em.
 - H2: `clamp(1.5rem, 3vw, 2.125rem)`, line-height 1.15, letter-spacing -0.02em.
@@ -111,7 +112,7 @@ Pixel fonts (Pixelify Sans, Silkscreen) and IBM Plex Mono; stepped/notched pixel
 - [ ] Only neutral grays plus the AF red; no other hue in the chrome.
 - [ ] Red appears only where section 6 allows.
 - [ ] Both themes reviewed at 360, 768 and 1280px; contrast re-measured.
-- [ ] Fonts load locally; no third-party font request.
+- [ ] Fonts load locally (F5.6, with Inter Tight fallback); no third-party font request.
 - [ ] None of the section 11 items present (grep and visual check).
 - [ ] No-JS: site readable, OS theme respected, all links work.
 - [ ] Reduced motion honoured.

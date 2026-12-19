@@ -1,7 +1,16 @@
 @import "tailwindcss" source("../");
 /* Self-hosted variable fonts (bundled from npm, no third-party requests). */
 @import "@fontsource-variable/inter-tight/wght.css";
-@import "@fontsource-variable/jetbrains-mono/wght.css";
+
+/* Primary typeface: F5.6 by Sora Sagano, SIL OFL 1.1 (see src/assets/fonts/F5.6-OFL.txt).
+   Has no apostrophes, quotes or common punctuation; those fall back to Inter Tight. */
+@font-face {
+  font-family: 'F5.6';
+  src: url('../assets/fonts/F5.6-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
 /* Tokens: 03-DESIGN-SPEC.md section 3. Light is the default without JS
    and without an OS dark preference. */
@@ -42,8 +51,8 @@
 }
 
 :root {
-  --font-body: 'Inter Tight Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-code: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-body: 'F5.6', 'Inter Tight Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-code: 'F5.6', 'Inter Tight Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --text-body: 1rem;
   --text-prose: 1.0625rem;
   --text-label: 0.75rem; /* 12px; never below 11px */
