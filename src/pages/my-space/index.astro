@@ -11,13 +11,13 @@ const articles = sortArticlesByDate(rawArticles);
 ---
 
 <BaseLayout
-  title="Writing"
+  title="my space"
   description="Technical field notes, software engineering deep dives, and learning reflections."
 >
   <div class="writing-page">
     <header class="page-header">
-      <p class="eyebrow">03 / Field notes</p>
-      <h1>Writing</h1>
+      <p class="eyebrow">03 / field notes</p>
+      <h1>my space</h1>
       <p class="page-intro">
         Reflections, technical deep dives, and notes from building software and data systems.
       </p>
@@ -26,7 +26,7 @@ const articles = sortArticlesByDate(rawArticles);
     {articles.length === 0 ? (
       <p class="empty-state">Articles are in progress. The first field notes will appear here soon.</p>
     ) : (
-      <ul class="article-list" aria-label="Writing index">
+      <ul class="article-list" aria-label="my space index">
         {articles.map((article) => {
           const dateStr = article.data.publishedAt
             ? new Intl.DateTimeFormat('en-US', {
@@ -51,7 +51,7 @@ const articles = sortArticlesByDate(rawArticles);
               </div>
 
               <h2 class="card-title">
-                <a href={`/writing/${article.id}/`}>{article.data.title}</a>
+                <a href={`/my-space/${article.id}/`}>{article.data.title}</a>
               </h2>
 
               <p class="card-description">{article.data.description}</p>

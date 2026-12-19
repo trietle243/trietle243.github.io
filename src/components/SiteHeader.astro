@@ -1,11 +1,12 @@
 ---
 import { site } from '../data/site';
+import SocialIcon from './SocialIcon.astro';
 
 const pathname = Astro.url.pathname;
 const links = [
-  { label: 'Home', href: '/' },
-  { label: 'Projects', href: '/#projects' },
-  { label: 'Writing', href: '/writing/' },
+  { label: 'home', href: '/' },
+  { label: 'projects', href: '/#projects' },
+  { label: 'my space', href: '/my-space/' },
 ];
 ---
 
@@ -33,7 +34,7 @@ const links = [
           <li>
             <a href={site.githubUrl} rel="noopener noreferrer">
               <span class="af" aria-hidden="true"></span>
-              GitHub<span class="ext" aria-hidden="true">↗</span>
+              <SocialIcon name="github" />github<span class="ext" aria-hidden="true">↗</span>
             </a>
           </li>
         </ul>

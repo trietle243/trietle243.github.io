@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroPhotoFrame from '../components/HeroPhotoFrame.astro';
 import NicknameTip from '../components/NicknameTip.astro';
+import SocialIcon from '../components/SocialIcon.astro';
 import { site } from '../data/site';
 import { heroPhoto } from '../data/hero';
 import { experiences } from '../data/experience';
@@ -29,20 +30,20 @@ const { contact } = site;
   <!-- 01 / Introduction -->
   <section class="hero" id="intro" aria-labelledby="intro-heading">
     <div class="hero-text">
-      <p class="eyebrow">01 / Introduction</p>
+      <p class="eyebrow">01 / introduction</p>
       <h1 id="intro-heading">Hey, I'm Triet.</h1>
       <p class="tagline">{site.description}</p>
       <p class="nickname">You can call me <NicknameTip label="Phil" id="nick-phil" text="Phil stands for Philosophy, which is my name in Vietnamese." /> as well.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="/#projects">Explore projects</a>
-        <a class="btn" href="/writing/">Read my writing</a>
+        <a class="btn" href="/my-space/">Read my space</a>
       </div>
       <ul class="hero-links label" aria-label="Profiles and contact">
-        <li><a href={site.githubUrl} rel="noopener noreferrer">GitHub<span aria-hidden="true"> ↗</span></a></li>
+        <li><a href={site.githubUrl} rel="noopener noreferrer"><SocialIcon name="github" />github<span aria-hidden="true"> ↗</span></a></li>
         {contact.linkedin && (
-          <li><a href={contact.linkedin} rel="noopener noreferrer">LinkedIn<span aria-hidden="true"> ↗</span></a></li>
+          <li><a href={contact.linkedin} rel="noopener noreferrer"><SocialIcon name="linkedin" />linkedin<span aria-hidden="true"> ↗</span></a></li>
         )}
-        {contact.email && <li><a href={`mailto:${contact.email}`}>Email</a></li>}
+        {contact.email && <li><a href={`mailto:${contact.email}`}><SocialIcon name="outlook" />email</a></li>}
       </ul>
     </div>
     <div class="hero-media">
@@ -53,8 +54,8 @@ const { contact } = site;
   <div class="sections">
     <!-- 02 / About -->
     <section id="about" class="section" aria-labelledby="about-heading">
-      <p class="eyebrow">02 / About me</p>
-      <h2 id="about-heading">About me</h2>
+      <p class="eyebrow">02 / about me</p>
+      <h2 id="about-heading">about me</h2>
       <div class="section-body measure">
         <p>
           I am a Data Analyst with a deep curiosity for how software, algorithms, and data platforms work under the surface. I enjoy exploring technical problems from first principles, writing clean tools, and learning by getting my hands dirty.
@@ -64,8 +65,8 @@ const { contact } = site;
 
     <!-- 03 / Experience -->
     <section id="experience" class="section" aria-labelledby="experience-heading">
-      <p class="eyebrow">03 / Experience</p>
-      <h2 id="experience-heading">Experience</h2>
+      <p class="eyebrow">03 / experience</p>
+      <h2 id="experience-heading">experience</h2>
       <div class="section-body">
         {experiences.length === 0 ? (
           <p class="empty-state">Detailed career timeline and verified roles will be documented here.</p>
@@ -91,8 +92,8 @@ const { contact } = site;
 
     <!-- 04 / Projects -->
     <section id="projects" class="section" aria-labelledby="projects-heading">
-      <p class="eyebrow">04 / Projects</p>
-      <h2 id="projects-heading">Projects</h2>
+      <p class="eyebrow">04 / projects</p>
+      <h2 id="projects-heading">projects</h2>
       <div class="section-body">
         {displayProjects.length === 0 ? (
           <p class="empty-state">Case studies will appear here when they are ready to share.</p>
@@ -120,14 +121,14 @@ const { contact } = site;
       </div>
     </section>
 
-    <!-- 05 / Writing -->
-    <section id="writing" class="section" aria-labelledby="writing-heading">
+    <!-- 05 / my space -->
+    <section id="my-space" class="section" aria-labelledby="my-space-heading">
       <div class="section-head">
         <div>
-          <p class="eyebrow">05 / Writing</p>
-          <h2 id="writing-heading">Writing</h2>
+          <p class="eyebrow">05 / my space</p>
+          <h2 id="my-space-heading">my space</h2>
         </div>
-        <a href="/writing/" class="label section-action">All writing <span aria-hidden="true">→</span></a>
+        <a href="/my-space/" class="label section-action">All of my space <span aria-hidden="true">→</span></a>
       </div>
       <div class="section-body">
         {displayArticles.length === 0 ? (
@@ -147,7 +148,7 @@ const { contact } = site;
                 </p>
                 <div class="row-main">
                   <h3 class="row-title">
-                    <a href={`/writing/${article.id}/`}>{article.data.title}</a>
+                    <a href={`/my-space/${article.id}/`}>{article.data.title}</a>
                   </h3>
                   <p class="row-desc">{article.data.description}</p>
                   {article.data.tags.length > 0 && (
@@ -165,16 +166,16 @@ const { contact } = site;
 
     <!-- 06 / Contact -->
     <section id="contact" class="section" aria-labelledby="contact-heading">
-      <p class="eyebrow">06 / Contact</p>
-      <h2 id="contact-heading">Contact</h2>
+      <p class="eyebrow">06 / contact</p>
+      <h2 id="contact-heading">contact</h2>
       <div class="section-body contact-links">
-        <a class="btn" href={site.githubUrl} rel="noopener noreferrer">GitHub<span aria-hidden="true">↗</span></a>
+        <a class="btn" href={site.githubUrl} rel="noopener noreferrer"><SocialIcon name="github" />github<span aria-hidden="true">↗</span></a>
         {contact.linkedin && (
-          <a class="btn" href={contact.linkedin} rel="noopener noreferrer">LinkedIn<span aria-hidden="true">↗</span></a>
+          <a class="btn" href={contact.linkedin} rel="noopener noreferrer"><SocialIcon name="linkedin" />linkedin<span aria-hidden="true">↗</span></a>
         )}
         {contact.email && (
           <span class="email-group">
-            <a class="btn" href={`mailto:${contact.email}`}>Email {contact.email}</a>
+            <a class="btn" href={`mailto:${contact.email}`}><SocialIcon name="outlook" />email {contact.email}</a>
             <button type="button" class="btn copy-btn" data-copy-email={contact.email} hidden>
               Copy email
             </button>

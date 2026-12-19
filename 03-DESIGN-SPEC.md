@@ -2,7 +2,7 @@
 
 **Status:** authoritative. Supersedes the earlier teal/editorial spec and any `DESIGN.md` in the repo.
 **Site name / wordmark:** `Triet/Phil notes`.
-**Original identity.** Borrow principles from Swiss/industrial design (restraint, precision, photography). Do not copy any third-party logo, typeface, trade dress or source. Vik's site is a functional reference only.
+**Original identity.** Borrow principles from Swiss/industrial design (restraint, precision, photography). Do not copy any third-party typeface, trade dress or source. Third-party logos are allowed only as small monochrome link icons for the owner's own profiles (GitHub, LinkedIn, Outlook for email), with the text label always visible. Vik's site is a functional reference only.
 
 ## 1. Principles
 
@@ -57,7 +57,7 @@ Contrast (my approximations, **re-measure with a contrast tool before release**)
 
 **Allowed uses (exhaustive):**
 1. Active nav item (persistent) and hovered or keyboard-focused nav item.
-2. Hovered or keyboard-focused rows in lists (writing list, project list).
+2. Hovered or keyboard-focused rows in lists (my space list, project list).
 3. The hero photo: one AF square placed on the subject. Position is data (`afX`, `afY` as percentages), editable by the owner.
 4. Later: marks the key node in a project diagram (one per diagram).
 
@@ -70,7 +70,7 @@ Contrast (my approximations, **re-measure with a contrast tool before release**)
 ## 7. Hero
 
 - Two columns from 768px: text left, photo right. Under 768px: text first, photo below.
-- Content: eyebrow `01 / INTRODUCTION`, H1 `Hey, I'm Triet.`, tagline `Data, code, and everything in between.`, static line `You can call me Phil as well.`, then two buttons (`Explore projects` filled, `Read my writing` outlined) and the verified contact links.
+- Content: eyebrow `01 / introduction`, H1 `Hey, I'm Triet.`, tagline `Data, code, and everything in between.`, static line `You can call me Phil as well.`, then two buttons (`Explore projects` filled, `Read my space` outlined) and the verified contact links.
 - **No typewriter, no cycling text, no ASCII.** One nickname tooltip is allowed: the word "Phil" in the intro line, using `NicknameTip`. It opens on hover (mouse), keyboard focus, or tap; closes on Escape, second tap, or focus leaving; and without JS shows its text inline.
 - Photo: aspect ratio **4:5**, `object-fit: cover`, already converted to grayscale by the owner (never via CSS filter). Optional mono caption underneath (EXIF-style, only if the owner supplies it).
 - Viewfinder frame: four 1px corner marks in `--muted` drawn outside the image with CSS, plus the AF square from section 6.
@@ -78,7 +78,8 @@ Contrast (my approximations, **re-measure with a contrast tool before release**)
 
 ## 8. Components
 
-- **Header:** wordmark `Triet/Phil` in `--ink`, followed by ` notes` in `--muted`. Nav: Home, Projects, Writing, GitHub (external). Theme toggle on the right.
+- **Header:** wordmark `Triet/Phil` in `--ink`, followed by ` notes` in `--muted`. Nav: home, projects, my space, github (external). Theme toggle on the right.
+- **Naming:** page and section names are lowercase everywhere they appear as navigation or headings: home, introduction, about me, experience, projects, my space, contact, github. Proper nouns (Triet, Phil) keep their capitals.
 - **Theme toggle:** a real `<button>` showing `light / dark` in mono, the current theme emphasised. Default follows the OS. The choice is stored in `localStorage` (wrapped in try/catch). A tiny inline script in `<head>` sets `data-theme` before paint to avoid a flash. Without JS the site follows the OS through CSS.
 - **Buttons:** 1px `--ink` border, 2px radius, 13 to 14px. Primary = filled `--ink` with `--bg` text. No shadow, no press offset.
 - **Focus:** 2px solid `--ink` outline, 3px offset, in both themes.
