@@ -2,6 +2,7 @@
 import SiteHeader from '../components/SiteHeader.astro';
 import { site } from '../data/site';
 import { canonicalURL } from '../utils/seo';
+import interTightLatin from '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 
 interface Props {
@@ -20,9 +21,43 @@ const canonical = canonicalURL(Astro.url.pathname, Astro.site);
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <title>{pageTitle}</title>
     <link rel="canonical" href={canonical} />
+    <link rel="preload" href={interTightLatin} as="font" type="font/woff2" crossorigin />
+    <!-- Theme init: runs before paint to avoid a flash. Stored choice wins; otherwise CSS follows the OS. -->
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var key = 'theme';
+        var stored = null;
+        try { stored = localStorage.getItem(key); } catch (e) {}
+        if (stored === 'light' || stored === 'dark') root.setAttribute('data-theme', stored);
+        root.setAttribute('data-js', '');
+
+        function current() {
+          var t = root.getAttribute('data-theme');
+          if (t === 'light' || t === 'dark') return t;
+          return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        function label() {
+          var c = current();
+          var next = c === 'dark' ? 'light' : 'dark';
+          document.querySelectorAll('[data-theme-toggle]').forEach(function (b) {
+            b.setAttribute('aria-label', 'Theme: ' + c + '. Switch to ' + next + ' theme');
+          });
+        }
+        document.addEventListener('click', function (e) {
+          var btn = e.target instanceof Element ? e.target.closest('[data-theme-toggle]') : null;
+          if (!btn) return;
+          var next = current() === 'dark' ? 'light' : 'dark';
+          root.setAttribute('data-theme', next);
+          try { localStorage.setItem(key, next); } catch (e) {}
+          label();
+        });
+        document.addEventListener('DOMContentLoaded', label);
+      })();
+    </script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

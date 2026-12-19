@@ -1,202 +1,121 @@
-# Visual Design Specification — Quiet Engineering Notebook
+# Visual Design Specification: Monochrome Field Notes
 
-**Design goal:** An original, calm digital notebook for a technical writer who also builds things. Preserve Vik's effective functional flow, not his pixel-art visuals, ASCII art, typography, or layout reproduction.
+**Status:** authoritative. Supersedes the earlier teal/editorial spec and any `DESIGN.md` in the repo.
+**Site name / wordmark:** `Triet/Phil notes`.
+**Original identity.** Borrow principles from Swiss/industrial design (restraint, precision, photography). Do not copy any third-party logo, typeface, trade dress or source. Vik's site is a functional reference only.
 
-## 1. Visual personality
+## 1. Principles
 
-**Five adjectives:** editorial / grounded / curious / precise / human.
+1. **Monochrome.** Neutral grays only (no warm or cool tint). Hierarchy comes from size, weight, spacing and hairlines.
+2. **One red mark.** A single accent: the autofocus (AF) point, a small red outlined square. It means "look here". It is the only red on the site.
+3. **Photography-led.** The hero is the owner's black-and-white photograph, framed like a viewfinder.
+4. **Evidence over decoration.** Real screenshots, real diagrams, real photos. No filler, no stock art.
+5. **Quiet and precise.** Flat surfaces, 1px lines, no shadows, no gimmick animation.
 
-- Warm neutral paper-like background, readable deep-charcoal ink.
-- One restrained **deep teal** accent, not rainbow tech badges.
-- Large readable headings with quiet uppercase/monospace section labels.
-- Structured whitespace and hairline separators rather than box-heavy dashboard UI.
-- Small terminal/notebook details: section index `01 / SELECTED WORK`, a single inline prompt `>_`, subtle code borders.
-- Real screenshots and diagrams in case studies, not decorative stock art.
+## 2. Single source of truth
 
-**Explicitly avoid:** pixel-font imitation, smiling-face avatar mimicry, animated ASCII pretzel, enormous hero GIF, glowing gradients, GitHub streak widgets as hero, fake terminal apps that need JS to display basic content.
+This file wins any conflict. `DESIGN.md` (a third-party "Monochrome Pixel Terminal" system) must not exist in the repo and must never be consulted.
 
-## 2. Page anatomy
+## 3. Tokens
 
-### Homepage layout
-
-```text
-┌────────────────────────────────────────────────────────────┐
-│ TRIET / FIELD NOTES               Projects  Writing  GitHub│
-├────────────────────────────────────────────────────────────┤
-│ 01 / INTRODUCTION                                          │
-│                                                            │
-│ Hey, I'm Triet.                                            │
-│ Data, code, and everything in between.                     │
-│                                                            │
-│ I work with data and enjoy understanding how systems work. │
-│ [Explore projects]  [Read my writing]                       │
-│                                                            │
-├────────────────────────────────────────────────────────────┤
-│ 02 / ABOUT                                                 │
-│ Short, sincere first-person background                     │
-├────────────────────────────────────────────────────────────┤
-│ 03 / EXPERIENCE                                            │
-│ • Role — Organization / verified dates                     │
-│   What I worked on (approved summary)                     │
-├────────────────────────────────────────────────────────────┤
-│ 04 / SELECTED WORK                         [All projects]   │
-│ ┌───────────────────────┐ ┌──────────────────────────────┐ │
-│ │ DSA as a Non-IT Guy   │ │ Second verified project      │ │
-│ │ Learning • Python/Go  │ │ Category • Stack            │ │
-│ └───────────────────────┘ └──────────────────────────────┘ │
-├────────────────────────────────────────────────────────────┤
-│ 05 / RECENT WRITING                         [All writing]   │
-│ Title                                           YYYY-MM-DD  │
-│ Title                                           YYYY-MM-DD  │
-├────────────────────────────────────────────────────────────┤
-│ 06 / CONTACT                  GitHub • LinkedIn • Email     │
-└────────────────────────────────────────────────────────────┘
+```css
+:root {                      /* light (default without JS and without OS dark preference) */
+  --bg: #F4F4F3;  --surface: #FFFFFF;  --ink: #111111;
+  --muted: #6A6A68;  --line: #D6D6D3;  --af: #E3241B;
+  --code-bg: #121212;  --code-ink: #EDEDEB;
+}
+:root[data-theme="dark"] {   /* also applied by @media (prefers-color-scheme: dark) unless data-theme="light" */
+  --bg: #0E0E0F;  --surface: #171718;  --ink: #EDEDEB;
+  --muted: #8C8C89;  --line: #2A2A2C;  --af: #FF4338;
+  --code-bg: #0A0A0B;  --code-ink: #EDEDEB;
+}
 ```
 
-At launch with only one approved project or zero published posts, **adapt the grid and use truthful empty states**; never insert fictional projects or dates to fill space.
+Contrast (my approximations, **re-measure with a contrast tool before release**): ink and muted text should be at least 4.5:1 on `--bg` in both themes; `--af` is non-text and needs at least 3:1 against `--bg` and `--surface`.
 
-### Projects index
+## 4. Typography
 
-- Editorial heading and 2–3 sentence intro.
-- Filters: understated segmented buttons/chips (`All`, `Data`, `Tools`, `Learning`). Default `All`.
-- Items as two-column cards on wide screens; one-column list on mobile; cards distinguish by title/summary/category, not colorful icons.
-- Hover: slight border/accent shift; no zoom explosion.
+- **Sans:** Inter Tight (variable), self-hosted. **Mono:** JetBrains Mono, self-hosted. No external font requests. `font-display: swap`; preload the main sans file.
+- Weights: 400 and 500 only.
+- H1: `clamp(2.75rem, 7vw, 4.75rem)`, line-height 1.02, letter-spacing -0.035em.
+- H2: `clamp(1.5rem, 3vw, 2.125rem)`, line-height 1.15, letter-spacing -0.02em.
+- Body 1rem/1.65. Prose 1.0625rem/1.75, measure 68 to 72ch, left-aligned.
+- Labels, dates, tags: mono 11 to 12px, uppercase, tracking 0.06em, colour `--muted`. Never below 11px.
 
-### Project detail
+## 5. Layout
 
-- Breadcrumb: Home / Projects / Case Study.
-- Large H1, 1–2-sentence synopsis, metadata/tags and verified external links.
-- Main narrative max 72ch; occasional full-width diagram/code/image inside the content column or controlled bleed.
-- Clear section labels: problem, constraints, decisions, architecture, implementation, lessons.
-- Back to Projects and related writing link near bottom.
+- Container `max-width: 1120px`, `padding-inline: clamp(20px, 4vw, 48px)`.
+- 4px base scale. Section gap 72 to 112px desktop, 52 to 72px mobile.
+- Sections open with a 1px `--line` rule and a mono label `NN / LABEL`.
+- Radius: 2px on buttons, chips and frames. No shadows anywhere.
+- No dashed rails, no ASCII dividers, no section-title square markers.
 
-### Writing index and article
+## 6. The AF point
 
-- Writing list feels like a publication: **title, excerpt, date, tags**, generous line spacing.
-- Article max 68–72 characters; left aligned, not center-justified; nice heading rhythm.
-- Code blocks in dark, monospace surface even in light theme, horizontally scrollable.
-- No sticky sidebar TOC in MVP; add only if article depth warrants it.
+**Shape:** square outline, 1.5px `--af` border, transparent fill. Sizes: 9px in UI, 28px in the hero photo.
 
-## 3. Design tokens
+**Allowed uses (exhaustive):**
+1. Active nav item (persistent) and hovered or keyboard-focused nav item.
+2. Hovered or keyboard-focused rows in lists (writing list, project list).
+3. The hero photo: one AF square placed on the subject. Position is data (`afX`, `afY` as percentages), editable by the owner.
+4. Later: marks the key node in a project diagram (one per diagram).
 
-### Colors
+**Forbidden:** inside body text, on buttons, as bullets, as a decorative pattern, more than one in the hero photo, any second red usage.
 
-| Token | Light | Dark (P1) | Usage |
-|---|---|---|---|
-| `--canvas` | `#F7F5F0` | `#12191D` | Page background |
-| `--surface` | `#FFFEFB` | `#1D272C` | Card/code-frame backgrounds |
-| `--ink` | `#182028` | `#EEF0EA` | Headlines, body text |
-| `--muted` | `#58616B` | `#AFBAB9` | Metadata, secondary copy |
-| `--border` | `#D9D6CE` | `#38464B` | Rules, card borders |
-| `--accent` | `#275D62` | `#80C1BD` | Links, emphasis, focus |
-| `--code-bg` | `#121B20` | `#10171A` | Code blocks |
-| `--code-ink` | `#E7EEE9` | `#E7EEE9` | Code text |
+**Motion:** appears with a stepped transition (`steps(2)`, 120ms), no easing. `prefers-reduced-motion: reduce` removes the transition.
 
-Verified approximate contrast ratios against their page canvas: light ink 15.1:1, light muted 5.78:1, light accent 6.81:1; dark ink 15.46:1, dark muted 8.92:1, dark accent 8.69:1. Recheck any new colors against actual surfaces and interactive states.
+**Accessibility:** decorative (`aria-hidden="true"`). State is never conveyed by it alone: the active nav link also carries `aria-current="page"`, and focus uses the focus ring below.
 
-Use CSS custom properties; styling can be written in Tailwind classes or one global stylesheet. Do **not** add a separate runtime theme package.
+## 7. Hero
 
-### Typography
+- Two columns from 768px: text left, photo right. Under 768px: text first, photo below.
+- Content: eyebrow `01 / INTRODUCTION`, H1 `Hey, I'm Triet.`, tagline `Data, code, and everything in between.`, static line `You can call me Phil as well.`, then two buttons (`Explore projects` filled, `Read my writing` outlined) and the verified contact links.
+- **No typewriter, no cycling text, no nickname tooltip, no ASCII.**
+- Photo: aspect ratio **4:5**, `object-fit: cover`, already converted to grayscale by the owner (never via CSS filter). Optional mono caption underneath (EXIF-style, only if the owner supplies it).
+- Viewfinder frame: four 1px corner marks in `--muted` drawn outside the image with CSS, plus the AF square from section 6.
+- **No photo yet:** render the same frame with a flat `--line` fill, no text, no fake content, and no AF point.
 
-- Body: system UI font stack (`ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif`). No external font request required.
-- Editorial display: same family but semibold and tight letter spacing for consistency. Optionally use a locally bundled font later (not MVP).
-- Mono: `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` for labels, dates and code.
-- H1 responsive clamp `clamp(2.8rem, 7vw, 5rem)`; line-height ~1.08; letter-spacing -0.035em.
-- H2 `clamp(1.6rem, 3vw, 2.25rem)`; line-height 1.2.
-- Body 1rem–1.0625rem, line-height 1.7; prose 1.05–1.125rem line-height 1.75.
-- Small metadata 0.75–0.8125rem mono, tracking 0.06em and uppercase sparingly.
-- Link underlines visible by default in prose; buttons clearly differentiated.
+## 8. Components
 
-### Spacing and containers
+- **Header:** wordmark `Triet/Phil` in `--ink`, followed by ` notes` in `--muted`. Nav: Home, Projects, Writing, GitHub (external). Theme toggle on the right.
+- **Theme toggle:** a real `<button>` showing `light / dark` in mono, the current theme emphasised. Default follows the OS. The choice is stored in `localStorage` (wrapped in try/catch). A tiny inline script in `<head>` sets `data-theme` before paint to avoid a flash. Without JS the site follows the OS through CSS.
+- **Buttons:** 1px `--ink` border, 2px radius, 13 to 14px. Primary = filled `--ink` with `--bg` text. No shadow, no press offset.
+- **Focus:** 2px solid `--ink` outline, 3px offset, in both themes.
+- **ProjectCard / ArticleRow:** hairline-separated rows. Article row = mono date, title, mono tag, AF on hover/focus. No thumbnails required.
+- **Tag:** plain mono text or a 1px outlined chip. Not colour-coded.
+- **Experience timeline:** 1px vertical line, 9px outlined square markers in `--muted` (never red). Role, organisation, dates aligned. Data comes only from `src/data/experience.ts`.
+- **Contact links:** outlined buttons (GitHub, LinkedIn, Email). Email is a real `mailto:` link; copy is an optional progressive enhancement.
+- **Code blocks:** dark surface (`--code-bg`) in both themes, horizontally scrollable, mono.
 
-- Root page width: `max-width: 1120px` / `padding-inline: clamp(20px, 4vw, 48px)`.
-- Hero readable measure: `max-width: 780px`.
-- Article column: `max-width: 72ch`.
-- Rhythm: 4px base scale; core steps 8, 12, 16, 24, 32, 48, 64, 96px.
-- Section vertical gap: 72–112px desktop, 52–72px mobile.
-- Card padding: 24–32px desktop, 20–24px mobile.
-- Corners: `10–14px` on content cards, small `6px` on chips/buttons; no pill-everything design.
-- Borders 1px neutral; shadows limited to a very subtle hover state if used at all.
+## 9. Screenshots and diagrams
 
-### Layout and breakpoints
+- **Screenshots keep their real colours** inside a neutral frame: `--surface` background, 1px `--line` border, 10px padding, mono caption `Fig. N: text`. Alt text is required.
+- Diagrams are monochrome: encode meaning with stroke weight, dash style and labels, never with colour alone. Red appears only as the single AF mark on the key node.
+- Only personal work or synthetic data. Never corporate screenshots, schemas, hosts or internal diagrams.
+- Live demos: link out, or embed an iframe for static synthetic demos. No autoplay video.
+- Project pages favour **idea, how it works, screens, demo**, then a link to the GitHub repo. Avoid long code listings.
 
-| Width | Rule |
-|---|---|
-| `< 640px` | Single column; nav never overflows; buttons stack/wrap |
-| `640–1023px` | Single main column or 2-card grid when space permits |
-| `>= 1024px` | Hero spacious; selected work in 2 columns; prose remains narrow |
+## 10. Motion and accessibility
 
-Do not build a separate mobile experience or hamburger menu unless links actually cannot fit; initial short nav should fit by simplifying labels.
+- No parallax, no scroll-triggered animation, no custom cursor, no sound.
+- Honour `prefers-reduced-motion`.
+- Semantic landmarks, skip link, one H1 per page, visible focus, keyboard-operable everything.
+- No horizontal body overflow at 360px.
 
-## 4. Component contracts
+## 11. Explicit bans (anti-clone list)
 
-### `SiteHeader`
-- Small typographic brand `TRIET / FIELD NOTES`; nav Home, Projects, Writing, GitHub.
-- Current route marked `aria-current="page"`; sticky header optional, not mandatory.
-- Keyboard focus clear; small screens should keep nav tappable.
+Pixel fonts (Pixelify Sans, Silkscreen) and IBM Plex Mono; stepped/notched pixel borders; hard offset shadows; ASCII art or ASCII dividers; typewriter or glitch text; blinking caret in the wordmark; custom pixel cursors; UI sounds; dashed gutter rails; filled-square section markers; dotted-underline nickname tooltip; any 3D or three.js scene.
 
-### `Hero`
-- Single H1, eyebrow `01 / INTRODUCTION`, short copy, two destination links.
-- Decorative accent: one small `>_` or vertical rule. No auto-typing effect.
+## 12. Design QA checklist
 
-### `SectionHeading`
-- Mono label `NN / LABEL`, semantic H2, optional small plain-text link.
-- Reused to give pages a coherent editorial rhythm.
+- [ ] Only neutral grays plus the AF red; no other hue in the chrome.
+- [ ] Red appears only where section 6 allows.
+- [ ] Both themes reviewed at 360, 768 and 1280px; contrast re-measured.
+- [ ] Fonts load locally; no third-party font request.
+- [ ] None of the section 11 items present (grep and visual check).
+- [ ] No-JS: site readable, OS theme respected, all links work.
+- [ ] Reduced motion honoured.
 
-### `ExperienceTimeline`
-- Vertical hairline + one compact dot per entry; aligned role/company/dates; up to 3 bullets.
-- Mobile: left border and stacked metadata. No horizontal scrolling.
-- If empty, never show fake timeline entries.
+## 13. Deferred (later tickets, not P0-B1R)
 
-### `ProjectCard`
-- Clickable title to detail; title not embedded in nested clickable div.
-- Category label, summary, tags (max 3 visible), optional verified links.
-- Hover/focus border accent; height can vary naturally.
-
-### `ProjectFilter`
-- Buttons with `aria-pressed`; `All` visible by default.
-- Content remains visible without JS; with JS, filter cards; announce result count to screen readers via polite live region if cheap.
-- Avoid query routing/state libraries for three categories.
-
-### `ArticleCard`
-- Title, date, excerpt, tags; whole-card click area optional but must not create nested links.
-- Writing list should emphasize typography, not thumbnails.
-
-### `Tag`
-- Low-contrast outlined chip; avoid color alone to denote category.
-- Clickable only if an actual tag destination exists; otherwise plain text.
-
-### `ContactLinks`
-- GitHub always; other links conditional on verified data.
-- Email copy button P1 only if email supplied and HTTPS/browser support; clickable `mailto:` is enough for MVP.
-
-### `ProseLayout`
-- Link styling, lists, blockquotes, tables with overflow handling, readable code; anchorable headings optional.
-- Image caption and alt text support, distinguish diagrams from decoration.
-
-## 5. Interaction states and motion
-
-- Hover: use a modest ~150ms color/border transition.
-- Focus: 2px visible outline and 2px offset in accent; must work via keyboard.
-- Reduced motion: `@media (prefers-reduced-motion: reduce) { ... }`; disable nonessential animation.
-- Do not animate every element on scroll; no parallax, no forced motion to read content.
-- Theme toggle P1: auto/light/dark behavior; OS preference as default, optional localStorage when visitor selects preference. Site must be readable without JS.
-
-## 6. Asset guidelines
-
-- No external stock avatars or borrowed visuals from Vik.
-- Prefer screenshots of actual public projects, sanitized architecture diagrams and original diagrams.
-- Use simple custom SVG favicon (e.g. `>_` glyph) built as code, not copied artwork.
-- If an avatar is used, user supplies/approves image; no guessing personal appearance or identity.
-- Add OG image only when a consistent asset is ready; metadata must not reference missing assets.
-
-## 7. Design QA checklist
-
-- [ ] Design looks distinct from Vik (no pixel font, pretend-screen recreation or ASCII art clone).
-- [ ] H1/H2/readable body hierarchy unmistakable.
-- [ ] 360/768/1280px layouts tested, no horizontal body scroll.
-- [ ] Keyboard focus visible, skip-to-content works.
-- [ ] Light theme contrast acceptable; dark P1 theme tested when implemented.
-- [ ] Prose and code blocks legible, long lines do not break mobile.
-- [ ] No unexplained generic stock graphics, lorem ipsum, or fake project thumbnails.
-- [ ] Every interactive control performs the described action.
+`Figure` component and project-page restructure (idea, how it works, screens, demo, repo), diagram AF node, photo gallery, OG image.
