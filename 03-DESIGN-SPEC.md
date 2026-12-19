@@ -71,7 +71,7 @@ Contrast (my approximations, **re-measure with a contrast tool before release**)
 
 - Two columns from 768px: text left, photo right. Under 768px: text first, photo below.
 - Content: eyebrow `01 / INTRODUCTION`, H1 `Hey, I'm Triet.`, tagline `Data, code, and everything in between.`, static line `You can call me Phil as well.`, then two buttons (`Explore projects` filled, `Read my writing` outlined) and the verified contact links.
-- **No typewriter, no cycling text, no nickname tooltip, no ASCII.**
+- **No typewriter, no cycling text, no ASCII.** One nickname tooltip is allowed: the word "Phil" in the intro line, using `NicknameTip`. It opens on hover (mouse), keyboard focus, or tap; closes on Escape, second tap, or focus leaving; and without JS shows its text inline.
 - Photo: aspect ratio **4:5**, `object-fit: cover`, already converted to grayscale by the owner (never via CSS filter). Optional mono caption underneath (EXIF-style, only if the owner supplies it).
 - Viewfinder frame: four 1px corner marks in `--muted` drawn outside the image with CSS, plus the AF square from section 6.
 - **No photo yet:** render the same frame with a flat `--line` fill, no text, no fake content, and no AF point.
@@ -105,7 +105,7 @@ Contrast (my approximations, **re-measure with a contrast tool before release**)
 
 ## 11. Explicit bans (anti-clone list)
 
-Pixel fonts (Pixelify Sans, Silkscreen) and IBM Plex Mono; stepped/notched pixel borders; hard offset shadows; ASCII art or ASCII dividers; typewriter or glitch text; blinking caret in the wordmark; custom pixel cursors; UI sounds; dashed gutter rails; filled-square section markers; dotted-underline nickname tooltip; any 3D or three.js scene.
+Pixel fonts (Pixelify Sans, Silkscreen) and IBM Plex Mono; stepped/notched pixel borders; hard offset shadows; ASCII art or ASCII dividers; typewriter or glitch text; blinking caret in the wordmark; custom pixel cursors; UI sounds; dashed gutter rails; filled-square section markers; any 3D or three.js scene.
 
 ## 12. Design QA checklist
 

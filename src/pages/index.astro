@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroPhotoFrame from '../components/HeroPhotoFrame.astro';
+import NicknameTip from '../components/NicknameTip.astro';
 import { site } from '../data/site';
 import { heroPhoto } from '../data/hero';
 import { experiences } from '../data/experience';
@@ -31,7 +32,7 @@ const { contact } = site;
       <p class="eyebrow">01 / Introduction</p>
       <h1 id="intro-heading">Hey, I'm Triet.</h1>
       <p class="tagline">{site.description}</p>
-      <p class="nickname">You can call me Phil as well.</p>
+      <p class="nickname">You can call me <NicknameTip label="Phil" id="nick-phil" text="Phil stands for Philosophy, which is my name in Vietnamese." /> as well.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="/#projects">Explore projects</a>
         <a class="btn" href="/writing/">Read my writing</a>
