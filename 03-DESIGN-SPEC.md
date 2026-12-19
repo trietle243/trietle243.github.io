@@ -81,6 +81,8 @@ Contrast (my approximations, **re-measure with a contrast tool before release**)
 - **Header:** wordmark `Triet/Phil` in `--ink`, followed by ` notes` in `--muted`. Nav: home, projects, my space, github (external). Theme toggle on the right.
 - **Naming:** page and section names are lowercase everywhere they appear as navigation or headings: home, introduction, about me, experience, projects, my space, contact, github. Proper nouns (Triet, Phil) keep their capitals.
 - **Theme toggle:** a real `<button>` showing `light / dark` in mono, the current theme emphasised. Default follows the OS. The choice is stored in `localStorage` (wrapped in try/catch). A tiny inline script in `<head>` sets `data-theme` before paint to avoid a flash. Without JS the site follows the OS through CSS.
+- **Focus sound (desktop only):** a short synthesized two-tone "bip-bip" (Web Audio, no audio file) plays when the mouse enters a nav item, link, or post row. Only on devices matching `(hover: hover) and (pointer: fine)`; never on touch, never on keyboard focus. Throttled to one play per 150ms. Silent until the visitor's first click or key press (browser autoplay rules). A `sound on / off` button sits next to the theme toggle, on by default, stored in `localStorage`; the button is hidden on touch devices and without JS.
+- **Shutter sound (desktop only):** a mouse click on a link or button plays a synthesized shutter "ka-chik" (two short filtered noise bursts, no audio file), under the same toggle and device rules as the focus sound. For a same-tab link to another page, navigation waits about 120ms so the shutter finishes; modified clicks (Ctrl/Cmd/Shift/Alt), new-tab links, `mailto:` and same-page anchors are never delayed. Keyboard activation plays no sound.
 - **Buttons:** 1px `--ink` border, 2px radius, 13 to 14px. Primary = filled `--ink` with `--bg` text. No shadow, no press offset.
 - **Focus:** 2px solid `--ink` outline, 3px offset, in both themes.
 - **ProjectCard / ArticleRow:** hairline-separated rows. Article row = mono date, title, mono tag, AF on hover/focus. No thumbnails required.
@@ -99,14 +101,14 @@ Contrast (my approximations, **re-measure with a contrast tool before release**)
 
 ## 10. Motion and accessibility
 
-- No parallax, no scroll-triggered animation, no custom cursor, no sound.
+- No parallax, no scroll-triggered animation, no custom cursor. The only sound is the desktop focus sound in section 8, which the visitor can turn off.
 - Honour `prefers-reduced-motion`.
 - Semantic landmarks, skip link, one H1 per page, visible focus, keyboard-operable everything.
 - No horizontal body overflow at 360px.
 
 ## 11. Explicit bans (anti-clone list)
 
-Pixel fonts (Pixelify Sans, Silkscreen) and IBM Plex Mono; stepped/notched pixel borders; hard offset shadows; ASCII art or ASCII dividers; typewriter or glitch text; blinking caret in the wordmark; custom pixel cursors; UI sounds; dashed gutter rails; filled-square section markers; any 3D or three.js scene.
+Pixel fonts (Pixelify Sans, Silkscreen) and IBM Plex Mono; stepped/notched pixel borders; hard offset shadows; ASCII art or ASCII dividers; typewriter or glitch text; blinking caret in the wordmark; custom pixel cursors; UI sounds other than the section 8 focus sound; dashed gutter rails; filled-square section markers; any 3D or three.js scene.
 
 ## 12. Design QA checklist
 

@@ -1,0 +1,154 @@
+---
+// Desktop-only camera focus sound (03-DESIGN-SPEC.md section 8).
+// Synthesized with Web Audio: no audio file. Plays a short two-tone "bip-bip" when the mouse
+// enters a nav item, link or post row, and a shutter "ka-chik" on mouse click of a link or button
+// (same-tab page links wait ~120ms so it finishes). Never on touch or keyboard. Silent until the
+// first click or key press (browser autoplay rules). Toggle: [data-sound-toggle] in SiteHeader.
+---
+
+<script>
+  const KEY = 'focus-sound';
+  const THROTTLE_MS = 150;
+  const desktop = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-sound-toggle]');
+
+  let enabled = true;
+  try {
+    enabled = localStorage.getItem(KEY) !== 'off';
+  } catch {}
+
+  let ctx: AudioContext | null = null;
+  let lastPlay = 0;
+
+  function render() {
+    if (!toggle) return;
+    toggle.hidden = !desktop.matches;
+    toggle.setAttribute('aria-pressed', String(enabled));
+    const state = toggle.querySelector('.sound-state');
+    if (state) state.textContent = enabled ? 'on' : 'off';
+  }
+
+  function unlock() {
+    if (!ctx) {
+      const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AC) return;
+      ctx = new AC();
+    }
+    if (ctx.state === 'suspended') void ctx.resume();
+  }
+
+  function tone(at: number, freq: number) {
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.exponentialRampToValueAtTime(0.035, at + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.05);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(at);
+    osc.stop(at + 0.06);
+  }
+
+  function play() {
+    if (!enabled || !desktop.matches || !ctx || ctx.state !== 'running') return;
+    const now = performance.now();
+    if (now - lastPlay < THROTTLE_MS) return;
+    lastPlay = now;
+    const t = ctx.currentTime;
+    tone(t, 2800);
+    tone(t + 0.085, 2800);
+  }
+
+  // Shutter: two short band-passed noise bursts ("ka" open, "chik" close).
+  let noise: AudioBuffer | null = null;
+  function burst(at: number, length: number, freq: number, peak: number) {
+    if (!ctx) return;
+    if (!noise) {
+      noise = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * 0.1), ctx.sampleRate);
+      const data = noise.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = noise;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = freq;
+    filter.Q.value = 0.9;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, at);
+    gain.gain.exponentialRampToValueAtTime(peak, at + 0.002);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+    src.connect(filter).connect(gain).connect(ctx.destination);
+    src.start(at);
+    src.stop(at + length + 0.01);
+  }
+  function shutter(): boolean {
+    if (!enabled || !desktop.matches || !ctx || ctx.state !== 'running') return false;
+    const t = ctx.currentTime;
+    burst(t, 0.03, 3200, 0.25);
+    burst(t + 0.065, 0.045, 1900, 0.3);
+    return true;
+  }
+
+  render();
+  desktop.addEventListener('change', render);
+
+  // Audio may only start after a user gesture; hovers before the first click stay silent.
+  window.addEventListener('pointerdown', unlock, { once: true });
+  window.addEventListener('keydown', unlock, { once: true });
+
+  toggle?.addEventListener('click', () => {
+    enabled = !enabled;
+    try {
+      localStorage.setItem(KEY, enabled ? 'on' : 'off');
+    } catch {}
+    render();
+    if (enabled) {
+      unlock();
+      play();
+    }
+  });
+
+  // Click shutter: mouse only (keyboard activation fires click with no pointerdown first).
+  let lastPointer = '';
+  document.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; }, true);
+  document.addEventListener('keydown', () => { lastPointer = ''; }, true);
+
+  const NAV_DELAY_MS = 120;
+  function shouldDelay(a: HTMLAnchorElement, e: MouseEvent): boolean {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
+    if (a.target && a.target !== '_self') return false;
+    if (a.hasAttribute('download')) return false;
+    const url = new URL(a.href, location.href);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return false; // mailto: etc.
+    if (url.origin === location.origin && url.pathname === location.pathname && url.search === location.search) {
+      return false; // same-page anchor: no unload, nothing to wait for
+    }
+    return true;
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || lastPointer !== 'mouse') return;
+    if (!(e.target instanceof Element)) return;
+    const el = e.target.closest('a[href], button');
+    if (!el || el.matches('[data-sound-toggle]')) return; // the toggle has its own confirm beep
+    if (!shutter()) return;
+    if (el instanceof HTMLAnchorElement && shouldDelay(el, e)) {
+      e.preventDefault();
+      const href = el.href;
+      window.setTimeout(() => { window.location.assign(href); }, NAV_DELAY_MS);
+    }
+  });
+
+  // Rows win over the links inside them, so moving onto a row's title doesn't retrigger.
+  const TARGETS = '.row, .af-row, .article-card';
+  document.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse' || !(e.target instanceof Element)) return;
+    const el = e.target.closest(TARGETS) ?? e.target.closest('a');
+    if (!el) return;
+    if (e.relatedTarget instanceof Node && el.contains(e.relatedTarget)) return;
+    play();
+  });
+</script>

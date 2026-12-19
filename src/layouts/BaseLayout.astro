@@ -1,5 +1,6 @@
 ---
 import SiteHeader from '../components/SiteHeader.astro';
+import FocusSound from '../components/FocusSound.astro';
 import { site } from '../data/site';
 import { canonicalURL } from '../utils/seo';
 import f56Font from '../assets/fonts/F5.6-Regular.woff2?url';
@@ -65,5 +66,6 @@ const canonical = canonicalURL(Astro.url.pathname, Astro.site);
     <main id="main" class="site-container main-content" tabindex="-1">
       <slot />
     </main>
+    <FocusSound />
   </body>
 </html>
