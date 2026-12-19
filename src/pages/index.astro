@@ -78,11 +78,15 @@ const { contact } = site;
                 <div class="timeline-head">
                   <div>
                     <h3 class="timeline-role">{item.role}</h3>
-                    <p class="timeline-org">{item.organization}</p>
+                    <p class="timeline-org">{item.org}</p>
                   </div>
                   <p class="label timeline-period">{item.period}</p>
                 </div>
-                {item.description && <p class="timeline-desc">{item.description}</p>}
+                {item.desc && item.desc.length > 0 && (
+                  <ul class="timeline-desc">
+                    {item.desc.map((point) => <li>{point}</li>)}
+                  </ul>
+                )}
               </li>
             ))}
           </ol>
@@ -300,7 +304,9 @@ const { contact } = site;
   .timeline-role { font-size: 1.125rem; line-height: 1.35; letter-spacing: -0.01em; }
   .timeline-org { margin: var(--space-1) 0 0; color: var(--muted); }
   .timeline-period { margin: 0; white-space: nowrap; }
-  .timeline-desc { margin: var(--space-2) 0 0; }
+  .timeline-desc { margin: var(--space-3) 0 0; padding-left: 1.1em; color: var(--muted); max-width: var(--prose-width); }
+  .timeline-desc li { list-style: '–  '; }
+  .timeline-desc li + li { margin-top: var(--space-1); }
 
   /* Hairline-separated rows for projects and writing. */
   .rows { list-style: none; margin: 0; padding: 0; border-top: var(--rule); }
