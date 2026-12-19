@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleList from '../../components/ArticleList.astro';
+import MySpaceNav from '../../components/MySpaceNav.astro';
+import { getVisibleWriting } from '../../utils/content';
+
+// Drafts show in dev so the author can inspect listings; production builds exclude them.
+const articles = await getVisibleWriting();
+---
+
+<BaseLayout
+  title="my space"
+  description="Technical field notes, software engineering deep dives, and learning reflections."
+>
+  <div class="writing-page">
+    <header class="page-header">
+      <p class="eyebrow">03 / field notes</p>
+      <h1>my space</h1>
+      <p class="page-intro">
+        Reflections, technical deep dives, and notes from building software and data systems.
+      </p>
+    </header>
+
+    <MySpaceNav />
+
+    {articles.length === 0 ? (
+      <p class="empty-state">Articles are in progress. The first field notes will appear here soon.</p>
+    ) : (
+      <ArticleList articles={articles} label="my space index" showSection />
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .writing-page {
+    max-width: var(--prose-width);
+    padding-block: clamp(40px, 7vw, 96px) var(--section-gap);
+  }
+  .page-header { margin-bottom: var(--space-8); }
+  .page-intro {
+    margin: var(--space-6) 0 0;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--muted);
+    max-width: 46ch;
+  }
+</style>

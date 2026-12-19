@@ -8,9 +8,21 @@ interface Props {
   updatedAt?: Date;
   tags?: string[];
   draft?: boolean;
+  /** Where the breadcrumb and back link go; defaults to /my-space/. */
+  backHref?: string;
+  backLabel?: string;
 }
 
-const { title, description, publishedAt, updatedAt, tags = [], draft = false } = Astro.props;
+const {
+  title,
+  description,
+  publishedAt,
+  updatedAt,
+  tags = [],
+  draft = false,
+  backHref = '/my-space/',
+  backLabel = 'my space',
+} = Astro.props;
 
 const formattedDate = publishedAt
   ? new Intl.DateTimeFormat('en-US', {
@@ -33,10 +45,11 @@ const formattedUpdatedDate = updatedAt
   <article class="article-container">
     <header class="article-header">
       <nav aria-label="Breadcrumb" class="breadcrumb">
-        <a href="/writing/">← Writing</a>
+        <a href="/my-space/">my space</a>
+        {backHref !== '/my-space/' && <> / <a href={backHref}>{backLabel}</a></>}
       </nav>
 
-      <div class="meta-row">
+      <div class="meta-row label">
         {formattedDate && (
           <time datetime={publishedAt?.toISOString()} class="article-date">
             {formattedDate}
@@ -48,9 +61,7 @@ const formattedUpdatedDate = updatedAt
           </span>
         )}
         {draft && (
-          <span class="draft-badge" title="This post is an unpublished draft">
-            DRAFT
-          </span>
+          <span class="draft-badge">Draft</span>
         )}
       </div>
 
@@ -58,9 +69,9 @@ const formattedUpdatedDate = updatedAt
       <p class="article-description">{description}</p>
 
       {tags.length > 0 && (
-        <ul class="tag-list" aria-label="Article tags">
+        <ul class="tag-list label" aria-label="Article tags">
           {tags.map((tag) => (
-            <li class="tag-item">#{tag}</li>
+            <li>{tag}</li>
           ))}
         </ul>
       )}
@@ -71,7 +82,7 @@ const formattedUpdatedDate = updatedAt
     </div>
 
     <footer class="article-footer">
-      <a href="/writing/" class="back-link">← Back to writing</a>
+      <a href={backHref} class="back-link label">← back to {backLabel}</a>
     </footer>
   </article>
 </BaseLayout>
@@ -79,90 +90,37 @@ const formattedUpdatedDate = updatedAt
 <style>
   .article-container {
     max-width: var(--prose-width);
-    margin-inline: auto;
-    padding-block: var(--space-8) var(--section-space);
+    padding-block: clamp(32px, 6vw, 72px) var(--section-gap);
   }
-
   .article-header {
     margin-bottom: var(--space-12);
     padding-bottom: var(--space-8);
     border-bottom: var(--rule);
   }
-
-  .breadcrumb {
-    margin-bottom: var(--space-6);
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-  }
-
-  .breadcrumb a {
-    text-decoration: none;
-    color: var(--muted);
-  }
-
-  .breadcrumb a:hover {
-    color: var(--ink);
-    text-decoration: underline;
-  }
-
+  .breadcrumb { margin-bottom: var(--space-6); font-family: var(--font-code); font-size: var(--text-label); letter-spacing: 0.06em; }
+  .breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--muted); }
+  .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
   .meta-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-3);
+    gap: var(--space-2) var(--space-3);
     margin-bottom: var(--space-3);
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-    color: var(--muted);
   }
-
-  .draft-badge {
-    display: inline-block;
-    padding: 1px 6px;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    background: #fef3c7;
-    color: #92400e;
-    border: 1px solid #fde68a;
-    border-radius: var(--radius-control);
-  }
-
-  .article-title {
-    font-size: clamp(2rem, 4vw, 3rem);
-    line-height: 1.15;
-    letter-spacing: -0.03em;
-    margin-block: var(--space-2) var(--space-4);
-  }
-
-  .article-description {
-    font-size: 1.1875rem;
-    line-height: 1.6;
-    color: var(--muted);
-    margin-bottom: var(--space-6);
-  }
-
+  .article-title { font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.08; letter-spacing: -0.03em; margin-block: var(--space-2) var(--space-4); }
+  .article-description { font-size: 1.1875rem; line-height: 1.6; color: var(--muted); margin: 0 0 var(--space-6); }
   .tag-list {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2);
+    gap: var(--space-1) var(--space-4);
     list-style: none;
     padding: 0;
     margin: 0;
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-  }
-
-  .tag-item {
-    border: var(--rule);
-    padding: 2px 8px;
-    border-radius: var(--radius-control);
-    background: var(--surface);
-    color: var(--muted);
   }
 
   /* Scoped prose typographic styling conforming to 03-DESIGN-SPEC */
   .prose {
-    font-size: 1.0625rem;
+    font-size: var(--text-prose);
     line-height: 1.75;
     color: var(--ink);
   }
@@ -177,8 +135,6 @@ const formattedUpdatedDate = updatedAt
     letter-spacing: -0.02em;
     margin-top: var(--space-12);
     margin-bottom: var(--space-4);
-    padding-bottom: var(--space-2);
-    border-bottom: var(--rule);
   }
 
   :global(.prose h3) {
@@ -210,12 +166,11 @@ const formattedUpdatedDate = updatedAt
   }
 
   :global(.prose blockquote) {
-    border-left: 3px solid var(--accent);
+    border-left: 2px solid var(--line);
     padding-left: var(--space-4);
     margin-left: 0;
     margin-block: var(--space-6);
     color: var(--muted);
-    font-style: italic;
   }
 
   :global(.prose hr) {
@@ -227,23 +182,26 @@ const formattedUpdatedDate = updatedAt
   :global(.prose code:not(pre code)) {
     font-family: var(--font-code);
     font-size: 0.9em;
-    background: rgba(0, 0, 0, 0.05);
-    padding: 0.15em 0.35em;
-    border-radius: var(--radius-control);
+    background: var(--surface);
+    border: var(--rule);
+    padding: 0.1em 0.3em;
+    border-radius: var(--radius);
   }
 
   :global(.prose pre) {
     padding: var(--space-4) var(--space-6);
-    border-radius: var(--radius-control);
+    border-radius: var(--radius);
     margin-block: var(--space-6);
     font-family: var(--font-code);
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
     line-height: 1.6;
     overflow-x: auto;
   }
 
   :global(.prose table) {
-    width: 100%;
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
     border-collapse: collapse;
     margin-block: var(--space-6);
     font-size: 0.9375rem;
@@ -258,8 +216,12 @@ const formattedUpdatedDate = updatedAt
 
   :global(.prose th) {
     background: var(--surface);
-    font-family: var(--font-mono);
+    font-family: var(--font-code);
     font-size: var(--text-label);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
 
   .article-footer {
@@ -268,9 +230,5 @@ const formattedUpdatedDate = updatedAt
     border-top: var(--rule);
   }
 
-  .back-link {
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
-    font-weight: 600;
-  }
+  .back-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-transform: none; }
 </style>
