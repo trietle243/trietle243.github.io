@@ -1,0 +1,72 @@
+---
+// Hairline rows of projects, each linking to its project page. Used on home and /projects/.
+import type { CollectionEntry } from 'astro:content';
+import { projectHref } from '../utils/content';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+  /** Heading level for row titles: h3 under a home section, h2 on a projects page. */
+  headingLevel?: 'h2' | 'h3';
+}
+const { projects, headingLevel = 'h2' } = Astro.props;
+const Heading = headingLevel;
+---
+
+<ul class="project-rows" aria-label="Projects">
+  {projects.map((project) => (
+    <li class="project-row af-row">
+      <p class="label row-meta">
+        <span class="af" aria-hidden="true"></span>
+        <span>{project.data.category}</span>
+        <span>· {project.data.status}</span>
+        {project.data.draft && <span class="draft-badge">Draft</span>}
+      </p>
+      <div class="row-main">
+        <Heading class="row-title"><a href={projectHref(project)}>{project.data.title}</a></Heading>
+        <p class="row-desc">{project.data.summary}</p>
+        {project.data.technologies.length > 0 && (
+          <ul class="tags label" aria-label="Technologies used">
+            {project.data.technologies.map((tech) => <li>{tech}</li>)}
+          </ul>
+        )}
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .project-rows { list-style: none; margin: 0; padding: 0; border-top: var(--rule); }
+  .project-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    padding-block: var(--space-6);
+    border-bottom: var(--rule);
+  }
+  @media (min-width: 768px) {
+    .project-row { grid-template-columns: 13rem minmax(0, 1fr); gap: var(--space-6); }
+  }
+  .row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding-top: 0.3em;
+    text-transform: none;
+  }
+  .row-main { min-width: 0; }
+  .row-title { font-size: 1.25rem; line-height: 1.3; letter-spacing: -0.01em; margin: 0; }
+  .row-title a { text-decoration: none; }
+  .row-title a:hover,
+  .row-title a:focus-visible { text-decoration: underline; }
+  .row-desc { margin: var(--space-2) 0 0; color: var(--muted); max-width: var(--prose-width); }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    list-style: none;
+    padding: 0;
+    margin: var(--space-3) 0 0;
+  }
+</style>

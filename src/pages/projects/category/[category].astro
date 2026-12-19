@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ProjectList from '../../../components/ProjectList.astro';
+import ProjectNav from '../../../components/ProjectNav.astro';
+import { getVisibleProjects, projectCategories, type ProjectCategory } from '../../../utils/content';
+
+export function getStaticPaths() {
+  return projectCategories.map((category) => ({ params: { category } }));
+}
+
+const category = Astro.params.category as ProjectCategory;
+const projects = (await getVisibleProjects()).filter((p) => p.data.category === category);
+---
+
+<BaseLayout title={`${category} | projects`} description={`Projects in the ${category} category.`}>
+  <div class="projects-page">
+    <header class="page-header">
+      <p class="eyebrow">projects / {category}</p>
+      <h1>{category}</h1>
+    </header>
+
+    <ProjectNav current={category} />
+
+    {projects.length === 0 ? (
+      <p class="empty-state">No {category} projects yet.</p>
+    ) : (
+      <ProjectList projects={projects} />
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .projects-page { padding-block: clamp(40px, 7vw, 96px) var(--section-gap); }
+  .page-header { margin-bottom: var(--space-8); }
+</style>

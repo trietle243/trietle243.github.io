@@ -36,3 +36,29 @@ export async function getPublishedWriting(): Promise<CollectionEntry<'writing'>[
   const articles = await getCollection('writing', ({ data }) => !data.draft);
   return sortArticlesByDate(articles);
 }
+
+export const projectCategories = ['data', 'tools', 'learning'] as const;
+export type ProjectCategory = (typeof projectCategories)[number];
+
+/** Public URL of a project page: /projects/<id>/ */
+export function projectHref(project: CollectionEntry<'projects'>): string {
+  return `/projects/${project.id}/`;
+}
+
+/** Public URL of a project category filter: /projects/category/<category>/ */
+export function projectCategoryHref(category: ProjectCategory): string {
+  return `/projects/category/${category}/`;
+}
+
+/**
+ * Projects visible in this build: drafts in dev for preview, never in production.
+ * The schema fixture is never listed. Featured first, then by title.
+ */
+export async function getVisibleProjects(): Promise<CollectionEntry<'projects'>[]> {
+  const projects = await getCollection('projects', ({ id, data }) =>
+    id !== 'example-project' && (import.meta.env.DEV ? true : !data.draft),
+  );
+  return projects.sort(
+    (a, b) => Number(b.data.featured) - Number(a.data.featured) || a.data.title.localeCompare(b.data.title),
+  );
+}

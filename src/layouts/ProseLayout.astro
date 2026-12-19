@@ -8,7 +8,10 @@ interface Props {
   updatedAt?: Date;
   tags?: string[];
   draft?: boolean;
-  /** Where the breadcrumb and back link go; defaults to /my-space/. */
+  /** Top of the breadcrumb; defaults to my space. Projects pass /projects/. */
+  rootHref?: string;
+  rootLabel?: string;
+  /** Where the breadcrumb's second link and the back link go; defaults to the root. */
   backHref?: string;
   backLabel?: string;
 }
@@ -20,8 +23,10 @@ const {
   updatedAt,
   tags = [],
   draft = false,
-  backHref = '/my-space/',
-  backLabel = 'my space',
+  rootHref = '/my-space/',
+  rootLabel = 'my space',
+  backHref = rootHref,
+  backLabel = rootLabel,
 } = Astro.props;
 
 const formattedDate = publishedAt
@@ -45,8 +50,8 @@ const formattedUpdatedDate = updatedAt
   <article class="article-container">
     <header class="article-header">
       <nav aria-label="Breadcrumb" class="breadcrumb">
-        <a href="/my-space/">my space</a>
-        {backHref !== '/my-space/' && <> / <a href={backHref}>{backLabel}</a></>}
+        <a href={rootHref}>{rootLabel}</a>
+        {backHref !== rootHref && <> / <a href={backHref}>{backLabel}</a></>}
       </nav>
 
       <div class="meta-row label">

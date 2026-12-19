@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectList from '../../components/ProjectList.astro';
+import ProjectNav from '../../components/ProjectNav.astro';
+import { getVisibleProjects } from '../../utils/content';
+
+const projects = await getVisibleProjects();
+---
+
+<BaseLayout title="projects" description="Projects and case studies by Triet.">
+  <div class="projects-page">
+    <header class="page-header">
+      <p class="eyebrow">projects</p>
+      <h1>projects</h1>
+    </header>
+
+    <ProjectNav />
+
+    {projects.length === 0 ? (
+      <p class="empty-state">Case studies will appear here when they are ready to share.</p>
+    ) : (
+      <ProjectList projects={projects} />
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .projects-page { padding-block: clamp(40px, 7vw, 96px) var(--section-gap); }
+  .page-header { margin-bottom: var(--space-8); }
+</style>
