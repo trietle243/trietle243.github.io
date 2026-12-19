@@ -144,7 +144,8 @@
     text-transform: uppercase;
     color: var(--muted);
   }
-  .eyebrow { margin: 0 0 var(--space-4); }
+  /* Eyebrows name pages and sections, which stay lowercase (spec section 8, Naming). */
+  .eyebrow { margin: 0 0 var(--space-4); text-transform: none; }
 
   /* Section opening: 1px rule + NN / LABEL. */
   .section {

@@ -21,6 +21,17 @@ export function sortArticlesByDate(
   });
 }
 
+/** Public URL of a my space post: /my-space/<section>/<id>/ */
+export function articleHref(article: CollectionEntry<'writing'>): string {
+  return `/my-space/${article.data.section}/${article.id}/`;
+}
+
+/** Writing entries visible in this build: drafts in dev for preview, never in production. */
+export async function getVisibleWriting(): Promise<CollectionEntry<'writing'>[]> {
+  const articles = await getCollection('writing', ({ data }) => (import.meta.env.DEV ? true : !data.draft));
+  return sortArticlesByDate(articles);
+}
+
 export async function getPublishedWriting(): Promise<CollectionEntry<'writing'>[]> {
   const articles = await getCollection('writing', ({ data }) => !data.draft);
   return sortArticlesByDate(articles);

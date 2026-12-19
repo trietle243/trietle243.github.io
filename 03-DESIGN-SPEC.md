@@ -41,7 +41,7 @@ Contrast (my approximations, **re-measure with a contrast tool before release**)
 - H1: `clamp(2.75rem, 7vw, 4.75rem)`, line-height 1.02, letter-spacing -0.035em.
 - H2: `clamp(1.5rem, 3vw, 2.125rem)`, line-height 1.15, letter-spacing -0.02em.
 - Body 1rem/1.65. Prose 1.0625rem/1.75, measure 68 to 72ch, left-aligned.
-- Labels, dates, tags: mono 11 to 12px, uppercase, tracking 0.06em, colour `--muted`. Never below 11px.
+- Labels, dates, tags: mono 11 to 12px, uppercase, tracking 0.06em, colour `--muted`. Never below 11px. Exception: eyebrows, breadcrumbs and section links name pages or sections, so they keep the same mono style but stay lowercase.
 
 ## 5. Layout
 
@@ -79,6 +79,7 @@ Contrast (my approximations, **re-measure with a contrast tool before release**)
 ## 8. Components
 
 - **Header:** wordmark `Triet/Phil` in `--ink`, followed by ` notes` in `--muted`. Nav: home, projects, my space, github (external). Theme toggle on the right.
+- **my space sections:** `/my-space/` lists every post and links to five sections: reflect, cinema, books, music, photography (`/my-space/<section>/`). Each post belongs to exactly one section (`section` in its frontmatter) and lives at `/my-space/<section>/<post>/`. A section with no posts shows an honest empty state.
 - **Naming:** page and section names are lowercase everywhere they appear as navigation or headings: home, introduction, about me, experience, projects, my space, contact, github. Proper nouns (Triet, Phil) keep their capitals.
 - **Theme toggle:** a real `<button>` showing `light / dark` in mono, the current theme emphasised. Default follows the OS. The choice is stored in `localStorage` (wrapped in try/catch). A tiny inline script in `<head>` sets `data-theme` before paint to avoid a flash. Without JS the site follows the OS through CSS.
 - **Focus sound (desktop only):** a short synthesized two-tone "bip-bip" (Web Audio, no audio file) plays when the mouse enters a nav item, link, or post row. Only on devices matching `(hover: hover) and (pointer: fine)`; never on touch, never on keyboard focus. Throttled to one play per 150ms. Silent until the visitor's first click or key press (browser autoplay rules). A `sound on / off` button sits next to the theme toggle, on by default, stored in `localStorage`; the button is hidden on touch devices and without JS.

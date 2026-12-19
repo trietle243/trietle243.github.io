@@ -1,0 +1,47 @@
+---
+// Row of links to the my space sections; marks the current one with aria-current.
+import { mySpaceSections, mySpaceSectionHref, type MySpaceSection } from '../data/my-space';
+
+interface Props {
+  current?: MySpaceSection;
+}
+const { current } = Astro.props;
+---
+
+<nav class="space-nav label" aria-label="my space sections">
+  <ul>
+    <li><a href="/my-space/" aria-current={current ? undefined : 'page'}>all</a></li>
+    {mySpaceSections.map(({ slug, label }) => (
+      <li>
+        <a href={mySpaceSectionHref(slug)} aria-current={current === slug ? 'page' : undefined}>{label}</a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  /* Section names stay lowercase (spec section 8, Naming), overriding the label uppercase. */
+  .space-nav { margin-bottom: var(--space-8); text-transform: none; }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-6);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  a:hover,
+  a:focus-visible { color: var(--ink); }
+  a[aria-current='page'] {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+</style>

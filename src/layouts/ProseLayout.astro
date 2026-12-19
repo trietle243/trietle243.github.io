@@ -8,9 +8,21 @@ interface Props {
   updatedAt?: Date;
   tags?: string[];
   draft?: boolean;
+  /** Where the breadcrumb and back link go; defaults to /my-space/. */
+  backHref?: string;
+  backLabel?: string;
 }
 
-const { title, description, publishedAt, updatedAt, tags = [], draft = false } = Astro.props;
+const {
+  title,
+  description,
+  publishedAt,
+  updatedAt,
+  tags = [],
+  draft = false,
+  backHref = '/my-space/',
+  backLabel = 'my space',
+} = Astro.props;
 
 const formattedDate = publishedAt
   ? new Intl.DateTimeFormat('en-US', {
@@ -33,7 +45,8 @@ const formattedUpdatedDate = updatedAt
   <article class="article-container">
     <header class="article-header">
       <nav aria-label="Breadcrumb" class="breadcrumb">
-        <a href="/my-space/">← my space</a>
+        <a href="/my-space/">my space</a>
+        {backHref !== '/my-space/' && <> / <a href={backHref}>{backLabel}</a></>}
       </nav>
 
       <div class="meta-row label">
@@ -69,7 +82,7 @@ const formattedUpdatedDate = updatedAt
     </div>
 
     <footer class="article-footer">
-      <a href="/my-space/" class="back-link label">← back to my space</a>
+      <a href={backHref} class="back-link label">← back to {backLabel}</a>
     </footer>
   </article>
 </BaseLayout>
@@ -84,7 +97,7 @@ const formattedUpdatedDate = updatedAt
     padding-bottom: var(--space-8);
     border-bottom: var(--rule);
   }
-  .breadcrumb { margin-bottom: var(--space-6); font-family: var(--font-code); font-size: var(--text-label); letter-spacing: 0.06em; text-transform: uppercase; }
+  .breadcrumb { margin-bottom: var(--space-6); font-family: var(--font-code); font-size: var(--text-label); letter-spacing: 0.06em; }
   .breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--muted); }
   .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
   .meta-row {
@@ -217,5 +230,5 @@ const formattedUpdatedDate = updatedAt
     border-top: var(--rule);
   }
 
-  .back-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); }
+  .back-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-transform: none; }
 </style>

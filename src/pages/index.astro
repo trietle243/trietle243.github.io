@@ -7,7 +7,7 @@ import { site } from '../data/site';
 import { heroPhoto } from '../data/hero';
 import { experiences } from '../data/experience';
 import { getCollection } from 'astro:content';
-import { sortArticlesByDate } from '../utils/content';
+import { sortArticlesByDate, articleHref } from '../utils/content';
 
 // In DEV mode show drafts for author inspection; in PROD build strictly exclude drafts.
 const rawProjects = await getCollection('projects', ({ data }) => {
@@ -148,7 +148,7 @@ const { contact } = site;
                 </p>
                 <div class="row-main">
                   <h3 class="row-title">
-                    <a href={`/my-space/${article.id}/`}>{article.data.title}</a>
+                    <a href={articleHref(article)}>{article.data.title}</a>
                   </h3>
                   <p class="row-desc">{article.data.description}</p>
                   {article.data.tags.length > 0 && (
