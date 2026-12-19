@@ -1,8 +1,10 @@
 ---
 import SiteHeader from '../components/SiteHeader.astro';
+import FocusSound from '../components/FocusSound.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import { site } from '../data/site';
 import { canonicalURL } from '../utils/seo';
-import interTightLatin from '@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2?url';
+import f56Font from '../assets/fonts/F5.6-Regular.woff2?url';
 import '../styles/global.css';
 
 interface Props {
@@ -24,7 +26,7 @@ const canonical = canonicalURL(Astro.url.pathname, Astro.site);
     <meta name="color-scheme" content="light dark" />
     <title>{pageTitle}</title>
     <link rel="canonical" href={canonical} />
-    <link rel="preload" href={interTightLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={f56Font} as="font" type="font/woff2" crossorigin />
     <!-- Theme init: runs before paint to avoid a flash. Stored choice wins; otherwise CSS follows the OS. -->
     <script is:inline>
       (function () {
@@ -65,5 +67,7 @@ const canonical = canonicalURL(Astro.url.pathname, Astro.site);
     <main id="main" class="site-container main-content" tabindex="-1">
       <slot />
     </main>
+    <SiteFooter />
+    <FocusSound />
   </body>
 </html>

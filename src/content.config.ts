@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { mySpaceSectionSlugs } from './data/my-space';
 
 const text = z.string().trim().min(1);
 // Accept YAML dates or date strings, but never coerce null/booleans to epoch dates.
@@ -29,6 +30,7 @@ const writing = defineCollection({
   schema: z.object({
     title: text,
     description: text,
+    section: z.enum(mySpaceSectionSlugs),
     publishedAt: date.optional(),
     updatedAt: date.optional(),
     tags: z.array(text).default([]),

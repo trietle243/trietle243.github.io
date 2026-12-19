@@ -1,0 +1,89 @@
+---
+// Hero tagline typing effect (03-DESIGN-SPEC.md section 7).
+// Screen readers read all phrases once (sr-only text); the animated part is aria-hidden.
+// Without JS or with prefers-reduced-motion, the phrases show as one static line.
+interface Props {
+  phrases: readonly string[];
+}
+const { phrases } = Astro.props;
+const staticLine = phrases.join(' · ');
+---
+
+<span class="typing-sr">{phrases.join(', ')}.</span>
+<span class="typing" aria-hidden="true" data-typing data-phrases={JSON.stringify(phrases)}>
+  <span class="typing-text">{staticLine}</span><span class="typing-caret"></span>
+</span>
+
+<script>
+  const TYPE_MS = 70;
+  const DELETE_MS = 35;
+  const HOLD_MS = 1800;
+  const GAP_MS = 350;
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-typing]').forEach((root) => {
+    const text = root.querySelector<HTMLElement>('.typing-text');
+    if (!text || reduce.matches) return;
+    let phrases: string[] = [];
+    try {
+      phrases = JSON.parse(root.dataset.phrases ?? '[]');
+    } catch {
+      return;
+    }
+    if (phrases.length === 0) return;
+
+    root.dataset.active = '';
+    text.textContent = '';
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+    (async () => {
+      for (let i = 0; ; i = (i + 1) % phrases.length) {
+        const phrase = phrases[i];
+        for (let n = 1; n <= phrase.length; n++) {
+          text.textContent = phrase.slice(0, n);
+          await sleep(TYPE_MS);
+        }
+        await sleep(HOLD_MS);
+        for (let n = phrase.length - 1; n >= 0; n--) {
+          text.textContent = phrase.slice(0, n);
+          await sleep(DELETE_MS);
+        }
+        await sleep(GAP_MS);
+      }
+    })();
+  });
+</script>
+
+<style>
+  .typing-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  /* Animated: one line of fixed height so nothing below shifts as phrases change. */
+  .typing[data-active] {
+    display: inline-block;
+    min-height: 1lh;
+    white-space: nowrap;
+  }
+  .typing-caret { display: none; }
+  .typing[data-active] .typing-caret {
+    display: inline-block;
+    width: 0.08em;
+    height: 1em;
+    margin-left: 0.08em;
+    vertical-align: -0.12em;
+    background: currentColor;
+    animation: typing-blink 1s steps(1, end) infinite;
+  }
+  @keyframes typing-blink {
+    50% { opacity: 0; }
+  }
+</style>

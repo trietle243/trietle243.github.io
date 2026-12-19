@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ArticleList from '../../../components/ArticleList.astro';
+import MySpaceNav from '../../../components/MySpaceNav.astro';
+import { mySpaceSections, type MySpaceSection } from '../../../data/my-space';
+import { getVisibleWriting } from '../../../utils/content';
+
+export function getStaticPaths() {
+  return mySpaceSections.map(({ slug }) => ({ params: { section: slug } }));
+}
+
+const section = Astro.params.section as MySpaceSection;
+const articles = (await getVisibleWriting()).filter((a) => a.data.section === section);
+---
+
+<BaseLayout title={`${section} | my space`} description={`Posts in the ${section} section of my space.`}>
+  <div class="space-page">
+    <header class="page-header">
+      <p class="eyebrow">my space / {section}</p>
+      <h1>{section}</h1>
+    </header>
+
+    <MySpaceNav current={section} />
+
+    {articles.length === 0 ? (
+      <p class="empty-state">Nothing in {section} yet.</p>
+    ) : (
+      <ArticleList articles={articles} label={`${section} posts`} />
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .space-page {
+    max-width: var(--prose-width);
+    padding-block: clamp(40px, 7vw, 96px) var(--section-gap);
+  }
+  .page-header { margin-bottom: var(--space-8); }
+</style>
