@@ -10,7 +10,7 @@ export const experiences: ExperienceItem[] = [
   {
     role: 'Data Analyst — Sales Planning and Analysis',
     org: 'Home Credit Vietnam — HCMC',
-    period: 'Sep 2026 — Current',
+    period: 'Sep 2025 — Current',
     desc: [
       'Building and optimizing PowerBI reports, Oracle procedures and packages for products: Stand Alone Insurance, HomePaylater, Card Insurance.',
       'Initializing and developing internal tools and standardized data pipelines for the team.',
